@@ -1,0 +1,225 @@
+(() => {
+  const picker = document.getElementById('rolePicker');
+  const form = document.getElementById('registerForm');
+  const message = document.getElementById('registerMessage');
+  const button = document.getElementById('registerSubmit');
+  const buttonText = document.getElementById('registerButtonText');
+  const roleBadge = document.getElementById('roleBadge');
+  const intro = document.getElementById('intro');
+  const donorFields = [...document.querySelectorAll('.donor-only')];
+  const dateInput = document.getElementById('dob');
+  const provinceInput = document.getElementById('province');
+  const districtInput = document.getElementById('district');
+  const localToday = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  dateInput.max = localToday;
+  let selectedRole = '';
+
+  function mapQuery() {
+    return [document.getElementById('location').value.trim(), districtInput.value, provinceInput.value, 'Cambodia']
+      .filter(Boolean).join(', ');
+  }
+
+  function updateMapPreview() {
+    const query = mapQuery();
+    document.getElementById('mapPreview').src = query
+      ? `https://maps.google.com/maps?q=${encodeURIComponent(query)}&output=embed`
+      : 'about:blank';
+  }
+
+  function updateDistricts() {
+    const districts = window.BLOODLINK_DISTRICTS?.[provinceInput.value]?.split('|') || [];
+    districtInput.replaceChildren(new Option(districts.length ? 'Choose your district or khan' : 'Choose your province first', ''));
+    districts.forEach((district) => districtInput.add(new Option(district, district)));
+    districtInput.disabled = districts.length === 0;
+    districtInput.value = '';
+    updateMapPreview();
+  }
+
+  provinceInput.addEventListener('change', updateDistricts);
+  districtInput.addEventListener('change', updateMapPreview);
+  document.getElementById('location').addEventListener('change', updateMapPreview);
+
+  function showNotice(text, kind = 'error') {
+    message.textContent = text;
+    message.className = `notice ${kind}`;
+    message.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+
+  function chooseRole(role) {
+    selectedRole = role;
+    const donor = role === 'donor';
+    picker.classList.add('hidden');
+    form.classList.remove('hidden');
+    document.getElementById('stageRole').classList.remove('active');
+    document.getElementById('stageDetails').classList.add('active');
+    roleBadge.innerHTML = `<i data-lucide="${donor ? 'heart-handshake' : 'hand-heart'}"></i>${donor ? 'Donor account' : 'Requester account'}`;
+    intro.textContent = donor ? 'Share your details to help make blood donation coordination easier.' : 'Share your details so you can find support when blood is needed.';
+    buttonText.textContent = donor ? 'Create donor account' : 'Create requester account';
+    donorFields.forEach((section) => {
+      section.classList.toggle('hidden', !donor);
+      section.querySelectorAll('input,select').forEach((input) => {
+        input.required = donor && ['bloodGroup', 'contactConsent', 'availability'].includes(input.name);
+      });
+    });
+    window.lucide?.createIcons();
+    document.getElementById('name').focus();
+  }
+
+  document.querySelectorAll('[data-role]').forEach((card) => card.addEventListener('click', () => chooseRole(card.dataset.role)));
+  const preferredRole = new URLSearchParams(window.location.search).get('role');
+  if (preferredRole === 'donor' || preferredRole === 'requester') chooseRole(preferredRole);
+  document.getElementById('backToRoles').addEventListener('click', () => {
+    form.reset();
+    form.classList.add('hidden');
+    picker.classList.remove('hidden');
+    document.getElementById('stageDetails').classList.remove('active');
+    document.getElementById('stageRole').classList.add('active');
+    message.className = 'notice hidden';
+    selectedRole = '';
+    intro.textContent = 'Choose how you would like to use BLOODLINK.';
+    document.querySelector('.role').focus();
+  });
+
+  document.querySelectorAll('[data-toggle]').forEach((toggle) => toggle.addEventListener('click', () => {
+    const input = document.getElementById(toggle.dataset.toggle);
+    const show = input.type === 'password';
+    input.type = show ? 'text' : 'password';
+    toggle.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+    if (window.lucide) {
+      toggle.innerHTML = `<i data-lucide="${show ? 'eye-off' : 'eye'}"></i>`;
+      window.lucide.createIcons();
+    }
+  }));
+
+  document.getElementById('useLocation').addEventListener('click', (event) => {
+    const button = event.currentTarget;
+    const location = document.getElementById('location');
+    const help = document.getElementById('locationHelp');
+    if (!navigator.geolocation) {
+      help.querySelector('span').textContent = 'This browser does not provide location access. Choose your area on the map or enter an address.';
+      return;
+    }
+    button.disabled = true;
+    help.querySelector('span').textContent = 'Waiting for device location permission…';
+    navigator.geolocation.getCurrentPosition(({ coords }) => {
+      location.value = `${coords.latitude.toFixed(5)}, ${coords.longitude.toFixed(5)}`;
+      updateMapPreview();
+      help.querySelector('span').textContent = 'Location added and shown on the map. You can replace it with a familiar place name.';
+      button.disabled = false;
+    }, (error) => {
+      help.querySelector('span').textContent = error.code === error.PERMISSION_DENIED
+        ? 'Location permission was blocked. Allow location access in your browser settings, or open Google Maps and enter the place address or coordinates here.'
+        : !window.isSecureContext
+          ? 'Your browser only allows GPS on HTTPS or localhost. Open Google Maps and enter the place address or coordinates here.'
+          : 'Could not get your location. Check device location services, or open Google Maps and enter the place address or coordinates here.';
+      button.disabled = false;
+    }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 });
+  });
+
+  document.getElementById('openMap').addEventListener('click', () => {
+    const query = mapQuery() || 'Cambodia';
+    window.open(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`, '_blank', 'noopener,noreferrer');
+    document.getElementById('locationHelp').querySelector('span').textContent = 'Google Maps opened. Choose your place and enter its address or coordinates above.';
+  });
+
+  async function apiRequest(path, body, method = 'POST') {
+    const response = await fetch(path, {
+      method,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || 'The service could not complete your request.');
+    return result;
+  }
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (!selectedRole) return showNotice('Choose a role to continue.');
+    if (!form.reportValidity()) return;
+
+    const data = Object.fromEntries(new FormData(form).entries());
+    const phone = data.phone.replace(/[\s().-]/g, '');
+    if (!/^\+?[0-9]{8,15}$/.test(phone)) {
+      const field = document.getElementById('phone');
+      field.setCustomValidity('Enter a phone number with 8 to 15 digits.');
+      field.reportValidity();
+      field.setCustomValidity('');
+      return showNotice('Enter a valid phone number, including the country code if possible.');
+    }
+    if (data.password !== data.confirmPassword) {
+      const field = document.getElementById('confirmPassword');
+      field.setCustomValidity('Passwords do not match.');
+      field.reportValidity();
+      field.setCustomValidity('');
+      return showNotice('The passwords do not match. Check them and try again.');
+    }
+
+    button.disabled = true;
+    button.setAttribute('aria-busy', 'true');
+    buttonText.textContent = 'Creating account...';
+    showNotice('Creating your account securely...', 'success');
+    const email = data.email.trim().toLowerCase();
+    let accountCreated = false;
+    try {
+      await apiRequest('/api/register', {
+        name: data.name.trim(), email, phone, password: data.password, role: selectedRole,
+      });
+      accountCreated = true;
+
+      const profile = {
+        name: data.name.trim(), email, phone, role: selectedRole,
+        dateOfBirth: data.dateOfBirth, gender: data.gender,
+        address: data.address.trim(), province: data.province.trim(),
+        district: data.district.trim(), location: data.location.trim(),
+        ...(selectedRole === 'donor' ? {
+          bloodGroup: data.bloodGroup,
+          availability: data.availability,
+          contactConsent: Boolean(data.contactConsent),
+          shareLocation: Boolean(data.shareLocation),
+        } : {}),
+      };
+      // Only demonstration profile data is stored. The password is never persisted.
+      try { localStorage.setItem(`bloodlink.demo-profile.${selectedRole}`, JSON.stringify(profile)); } catch (_) { /* Browser storage can be disabled. */ }
+      if (selectedRole === 'donor' && profile.contactConsent) {
+        try {
+          const saved = JSON.parse(localStorage.getItem('bloodlink.demo-donors') || '[]');
+          const directory = Array.isArray(saved) ? saved.filter((item) => item.email !== profile.email) : [];
+          directory.push({
+            name: profile.name, email: profile.email, phone: profile.phone,
+            bloodGroup: profile.bloodGroup, available: profile.availability === 'available',
+            province: profile.shareLocation ? profile.province : '',
+            district: profile.shareLocation ? profile.district : '',
+            location: profile.shareLocation ? profile.location : '',
+          });
+          localStorage.setItem('bloodlink.demo-donors', JSON.stringify(directory));
+        } catch (_) { /* Local directory is only a browser demo. */ }
+      }
+
+      const session = await apiRequest('/api/login', { email, password: data.password });
+      if (selectedRole === 'donor') {
+        const area = [profile.location, profile.district, profile.province].filter(Boolean).join(', ').slice(0, 100);
+        try {
+          await apiRequest('/api/profile', {
+            bloodGroup: profile.bloodGroup,
+            location: area,
+            available: profile.availability === 'available',
+            shareLocation: profile.shareLocation,
+          }, 'PATCH');
+        } catch (_) { /* Dashboard can fall back to the saved demo profile. */ }
+      }
+      window.location.assign(session.redirect || (selectedRole === 'donor' ? '/donor/Dashbord.html' : '/requester/Dashbord.html'));
+    } catch (error) {
+      if (accountCreated) {
+        window.location.assign('log%20in%20.html?registered=1');
+        return;
+      }
+      showNotice(error.message || 'Could not create your account. Please try again.');
+      button.disabled = false;
+      button.removeAttribute('aria-busy');
+      buttonText.textContent = selectedRole === 'donor' ? 'Create donor account' : 'Create requester account';
+    }
+  });
+
+  window.lucide?.createIcons();
+})();
