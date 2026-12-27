@@ -6,6 +6,29 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>BLOODLINK | Donor Dashboard</title>
 
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            rose: {
+              50: '#fff0f2',
+              100: '#ffe2e7',
+              200: '#ffc7d1',
+              300: '#f39aaa',
+              400: '#e36a80',
+              500: '#cf3f59',
+              600: '#b51e36',
+              700: '#94172a',
+              800: '#711728',
+              900: '#5c1422',
+              950: '#3f0c16'
+            }
+          }
+        }
+      }
+    };
+  </script>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
 
@@ -16,14 +39,14 @@
   <style>
     body { font-family: Inter, sans-serif; }
     html { scroll-behavior: smooth; scroll-padding-top: 96px; }
-    .skip-link { position: fixed; left: 1rem; top: -5rem; z-index: 60; border-radius: .75rem; background: #881337; color: #fff; padding: .75rem 1rem; font-weight: 700; }
+    .skip-link { position: fixed; left: 1rem; top: -5rem; z-index: 60; border-radius: .75rem; background: #711728; color: #fff; padding: .75rem 1rem; font-weight: 700; }
     .skip-link:focus { top: 1rem; }
-    :focus-visible { outline: 3px solid #e11d48; outline-offset: 3px; }
+    :focus-visible { outline: 3px solid #b51e36; outline-offset: 3px; }
     .donor-avatar img { width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; } }
     .nav-link.active {
-      background: #fff1f2;
-      color: #be123c;
+      background: #fff0f2;
+      color: #94172a;
       font-weight: 700;
     }
     .nav-link { transition: .2s; }
@@ -472,7 +495,7 @@
       </section>
 
       <footer class="text-center text-xs text-slate-400 py-8">
-        Â© 2026 BLOODLINK. Every drop brings hope.
+        © 2026 BLOODLINK. Every drop brings hope.
       </footer>
 
     </div>
