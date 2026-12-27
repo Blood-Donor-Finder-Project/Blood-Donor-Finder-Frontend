@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BloodLink Admin Dashboard</title>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body { min-height: 100vh; background: #f4f6fa; font-family: 'Plus Jakarta Sans', sans-serif; }
+  aside { background: linear-gradient(165deg, #8f1d32 0%, #681528 55%, #42101e 100%) !important; box-shadow: 12px 0 32px #1720330a; }
+  aside > div:first-child { border-bottom: 1px solid #ffffff1c; }
+  #nav { gap: .45rem; }
+  #nav a { min-height: 44px; border-radius: 12px; color: #f7dfe4; transition: background .18s ease, color .18s ease, transform .18s ease; }
+  #nav a:hover { background: #ffffff14; color: #fff; transform: translateX(2px); }
+  #nav a.text-red-700 { background: #fff; color: #94172a; box-shadow: 0 5px 16px #3108122e; }
+  main { padding-top: 1.5rem; padding-bottom: 2.5rem; }
+  main > header { min-height: 86px; padding: 1.15rem 1.4rem; border: 1px solid #e5e9f0; border-radius: 18px; background: #fff; box-shadow: 0 5px 20px #17203308; }
+  main > header h1 { color: #172033; font-size: clamp(1.35rem, 2vw, 1.7rem); }
+  main > header #source { display: flex; align-items: center; gap: .5rem; margin-top: .35rem; }
+  main > header #source::before { width: 8px; height: 8px; border-radius: 50%; background: #b51e36; content: ''; }
+  main > section:not(#stats) { border-radius: 18px; }
+  .rounded-2xl.bg-white { border: 1px solid #e8edf3; border-radius: 18px; box-shadow: 0 5px 20px #1720330a !important; }
+  #stats > div { min-height: 124px; border-radius: 18px; }
+  #stats > div > p:first-child { color: #647187; font-size: .76rem; font-weight: 600; letter-spacing: .01em; }
+  #stats > div > p:nth-child(2) { color: #a51d34; font-variant-numeric: tabular-nums; }
+  table th { padding-top: .8rem; padding-bottom: .8rem; color: #657187; font-size: .7rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+  table td { color: #3e4a5d; }
+  button, input, select { font: inherit; }
+  button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #d87989; outline-offset: 2px; }
+  @media (max-width: 767px) {
+    aside { position: static; box-shadow: 0 8px 22px #17203312; }
+    aside > div:first-child { height: 64px; }
+    #nav { padding: .65rem .8rem 1rem; }
+    #nav a { min-height: 40px; padding: .55rem .7rem; font-size: .75rem; }
+    main { padding: 1rem .8rem 2rem; }
+    main > header { min-height: 76px; padding: .9rem 1rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; } }
+</style>
+</head>
+<body class="text-slate-800 antialiased">
+<div class="min-h-screen md:flex">
+
+  <aside class="bg-gradient-to-b from-red-700 to-red-950 md:w-56 md:shrink-0 md:sticky md:top-0 md:h-screen md:overflow-y-auto">
+    <div class="h-20 flex items-center px-6 text-xl font-bold text-white tracking-tight">BloodLink</div>
+    <nav id="nav" class="p-3 md:pt-6 flex flex-wrap gap-1 md:flex-col text-sm font-medium text-red-100"></nav>
+  </aside>
+
+  <main class="flex-1 min-w-0 p-4 md:p-8 space-y-4">
+    <header class="max-w-6xl mx-auto flex justify-between items-center gap-4 pb-4 border-b border-red-100">
+      <div>
+        <h1 class="text-2xl font-bold tracking-tight">Admin dashboard</h1>
+        <p id="source" class="text-xs text-slate-500">Loading data…</p>
+      </div>
+      <div class="text-right text-xs text-slate-500"><p class="text-sm font-bold text-slate-900">Admin</p>Super Admin</div>
+    </header>
+    <div id="page" class="hidden max-w-6xl mx-auto space-y-4"></div>
+
+    <section class="max-w-6xl mx-auto grid lg:grid-cols-3 gap-4">
+      <div class="bg-white rounded-2xl shadow-lg shadow-red-900/5 ring-1 ring-red-100 p-5"><h2 class="font-bold mb-4">Donor availability</h2><div id="donut" class="mx-auto grid place-items-center w-32 h-32 rounded-full"><span class="grid place-items-center w-24 h-24 rounded-full bg-white text-2xl font-bold"></span></div></div>
+      <div class="lg:col-span-2 bg-white rounded-2xl shadow-lg shadow-red-900/5 ring-1 ring-red-100 p-5"><h2 class="font-bold mb-4">Blood requests by date</h2><div id="trend"></div></div>
+    </section>
+
+    <section id="stats" class="max-w-6xl mx-auto grid grid-cols-2 lg:grid-cols-4 gap-4"></section>
+
+    <section class="max-w-6xl mx-auto grid lg:grid-cols-3 gap-4">
+      <div class="lg:col-span-2 bg-white rounded-2xl shadow-lg shadow-red-900/5 ring-1 ring-red-100 p-5">
+        <h2 class="font-bold mb-4">Donors by blood group</h2>
+        <div id="chart" class="flex items-end justify-around h-48"></div>
+      </div>
+      <div class="bg-white rounded-2xl shadow-lg shadow-red-900/5 ring-1 ring-red-100 p-5">
+        <h2 id="contactTitle" class="font-bold mb-5">Contact requests</h2>
+        <div id="contacts" class="space-y-5 text-sm"></div>
+      </div>
+    </section>
+
+    <section class="max-w-6xl mx-auto bg-white rounded-2xl shadow-lg shadow-red-900/5 ring-1 ring-red-100 p-5">
+      <div class="flex flex-wrap justify-between gap-3 mb-4">
+        <h2 class="font-bold">Recent blood requests</h2>
+        <input id="search" type="search" aria-label="Search requests" placeholder="Search name, group or location" class="w-full sm:w-64 rounded-lg border border-red-100 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500">
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm text-left whitespace-nowrap">
+          <thead class="text-slate-500"><tr class="border-b">
+            <th class="p-2 bg-rose-50/60 text-xs font-semibold text-slate-400">Requester</th><th class="p-2 bg-rose-50/60 text-xs font-semibold text-slate-400">Blood group</th><th class="p-2 bg-rose-50/60 text-xs font-semibold text-slate-400">Location</th>
+            <th class="p-2 bg-rose-50/60 text-xs font-semibold text-slate-400">Date</th><th class="p-2 bg-rose-50/60 text-xs font-semibold text-slate-400">Status</th><th class="p-2 bg-rose-50/60 text-xs font-semibold text-slate-400">Action</th>
+          </tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+$('nav').innerHTML = ['Dashboard','Users','Donors','Requesters','Blood requests','Contact requests','Find donor','Activity','Reports','System settings','Logout']
+  .map((n, i) => `<a href="#" class="flex items-center gap-3 rounded-lg px-4 py-2.5 transition ${i === 0 ? 'bg-gradient-to-r from-white to-white text-red-700' : 'hover:bg-white/10 hover:text-white'} ${n === 'Logout' ? 'md:mt-10' : ''}">${n}</a>`).join('');
+
+// Change this to your backend endpoint. It must return JSON shaped like SAMPLE.
+const API_URL = '/api/dashboard';
+
+const SAMPLE = {
+  stats: { users: 380, donors: 248, available: 171, requesters: 132, newThisWeek: 9, open: 27, urgent: 6 },
+  groups: {'O+':82,'A+':54,'B+':68,'AB+':16,'O−':10,'A−':7,'B−':8,'AB−':3},
+  contacts: { Accepted: 64, Pending: 21, Rejected: 11 },
+  requests: [
+    {name:'Requester A', group:'O+', location:'Phnom Penh', date:'Dec 27', status:'Open'},
+    {name:'Requester B', group:'B+', location:'Kandal', date:'Dec 27', status:'Open'},
+    {name:'Requester C', group:'A−', location:'Siem Reap', date:'Dec 26', status:'Fulfilled'},
+    {name:'Requester D', group:'AB+', location:'Battambang', date:'Dec 26', status:'Cancelled'},
+    {name:'Requester E', group:'O−', location:'Takeo', date:'Dec 25', status:'Fulfilled'}
+  ]
+};
+
+const esc = v => String(v).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const badge = {Open:'bg-amber-100 text-amber-800', Fulfilled:'bg-green-100 text-green-800', Cancelled:'bg-slate-200 text-slate-700'};
+const colors = {Accepted:'bg-green-500', Pending:'bg-amber-500', Rejected:'bg-red-500'};
+let requests = [];
+
+function showRows() {
+  const q = $('search').value.toLowerCase();
+  const found = requests.filter(r => `${r.name} ${r.group} ${r.location}`.toLowerCase().includes(q));
+  $('rows').innerHTML = found.map(r => `
+    <tr class="border-b border-red-50 hover:bg-red-50">
+      <td class="p-3">${esc(r.name)}</td><td class="p-3 font-bold">${esc(r.group)}</td><td class="p-3">${esc(r.location)}</td><td class="p-3">${esc(r.date)}</td>
+      <td class="p-3"><span class="rounded-full px-3 py-1 text-xs font-semibold ${badge[r.status] || ''}">${esc(r.status)}</span></td>
+      <td class="p-3"><a href="#" class="font-bold text-red-600">View</a></td>
+    </tr>`).join('') || '<tr><td colspan="6" class="p-4 text-slate-500">No matching requests</td></tr>';
+}
+
+function render(d) {
+  const t = d.stats;
+  $('stats').innerHTML = [
+    ['Total users', t.users, 'Donors and requesters'],
+    ['Donors', t.donors, `${t.available} available now`],
+    ['Requesters', t.requesters, `${t.blocked ?? 0} blocked`],
+    ['Open blood requests', t.open, `${t.urgent} marked urgent`]
+  ].map(([label, value, note]) => `
+    <div class="bg-white rounded-2xl shadow-lg shadow-red-900/5 ring-1 ring-red-100 p-5 transition hover:-translate-y-0.5 hover:ring-red-400 text-xs text-slate-500">
+      <p>${label}</p><p class="my-1 text-3xl font-bold text-red-700">${esc(value)}</p><p>${esc(note)}</p>
+    </div>`).join('');
+
+  const max = Math.max(1, ...Object.values(d.groups));
+  $('chart').innerHTML = Object.entries(d.groups).map(([g, n]) => `
+    <div class="flex flex-col items-center justify-end text-xs font-bold">
+      <span>${esc(n)}</span>
+      <div class="w-6 sm:w-9 rounded-t-full bg-gradient-to-t from-red-700 to-red-500" style="height:${n / max * 155}px"></div>
+      <span class="mt-1">${esc(g)}</span>
+    </div>`).join('');
+
+  const total = Object.values(d.contacts).reduce((a, b) => a + b, 0);
+  $('contactTitle').textContent = `Contact requests (${total})`;
+  $('contacts').innerHTML = Object.entries(d.contacts).map(([label, n]) => `
+    <div>
+      <div class="flex justify-between mb-1"><span>${esc(label)}</span><b>${esc(n)}</b></div>
+      <div class="h-2 rounded-full bg-red-50"><div class="h-full rounded-full ${colors[label] || 'bg-slate-400'}" style="width:${n / (total || 1) * 100}%"></div></div>
+    </div>`).join('');
+
+  const pct = t.donors ? Math.round(t.available / t.donors * 100) : 0;
+  $('donut').style.background = `conic-gradient(#dc2626 ${pct}%, #fee2e2 0)`;
+  $('donut').firstElementChild.textContent = pct + '%';
+  const byDate = {};
+  d.requests.forEach(r => byDate[r.date] = (byDate[r.date] || 0) + 1);
+  const days = Object.keys(byDate).sort((a, b) => a.localeCompare(b, 'en', {numeric: true}));
+  const top = Math.max(1, ...Object.values(byDate));
+  const points = days.map((day, i) => `${days.length > 1 ? i / (days.length - 1) * 300 : 150},${90 - byDate[day] / top * 80}`);
+  $('trend').innerHTML = `<svg viewBox="-5 0 310 95" class="w-full h-32" role="img" aria-label="Requests by date">
+      <defs><linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ef4444" stop-opacity=".4"/><stop offset="1" stop-color="#ef4444" stop-opacity="0"/></linearGradient></defs>
+      ${points.length > 1 ? `<polygon points="0,95 ${points.join(' ')} 300,95" fill="url(#fade)"/>` : ''}
+      <polyline points="${points.join(' ')}" fill="none" stroke="#ef4444" stroke-width="2.5"/>
+      ${points.map(pt => `<circle cx="${pt.split(',')[0]}" cy="${pt.split(',')[1]}" r="3.5" fill="#dc2626"/>`).join('')}</svg>
+    <div class="flex justify-between text-xs text-slate-400">${days.map(day => `<span>${esc(day)}</span>`).join('')}</div>`;
+
+  requests = d.requests;
+  showRows();
+}
+
+async function load() {
+  try {
+    const res = await fetch(API_URL);
+    if (!res.ok) throw new Error(res.status);
+    render(await res.json());
+    $('source').textContent = 'Live data from your server';
+  } catch (e) {
+    console.warn('Could not load API data:', e);
+    render(compute());
+    $('source').textContent = 'Totals from records saved in this browser';
+  }
+}
+
+$('search').addEventListener('input', showRows);
+// ---- Admin pages (saved in this browser; replace with API calls later) ----
+const KEY = 'bloodlink-admin';
+let db = {
+  users: [
+    {name:'Donor A', role:'Donor', group:'O+', location:'Phnom Penh', status:'Active'},
+    {name:'Donor B', role:'Donor', group:'A+', location:'Kandal', status:'Active'},
+    {name:'Requester A', role:'Requester', group:'O+', location:'Phnom Penh', status:'Active'}
+  ],
+  requests: SAMPLE.requests,
+  settings: {siteName:'BloodLink', adminName:'Admin'}
+};
+try { db = JSON.parse(localStorage.getItem(KEY)) || db; } catch (e) {}
+const toast = msg => {
+  const t = document.createElement('div');
+  t.setAttribute('role', 'status');
+  t.className = 'fixed bottom-4 right-4 z-50 rounded-lg bg-gradient-to-b from-red-700 to-red-950 px-4 py-3 text-sm text-white shadow-lg';
+  t.textContent = msg; document.body.append(t); setTimeout(() => t.remove(), 2500);
+};
+const save = msg => { if (msg) toast(msg); if (msg) db.log = [`${new Date().toLocaleString()}: ${msg}`, ...(db.log || [])].slice(0, 100); try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) {} };
+const upgrade = () => {
+  db.contacts = db.contacts || [{name:'Requester A', donor:'Donor A', date:'Dec 27', status:'Pending'}];
+  db.requests.forEach(r => r.urgency = r.urgency || 'Normal');
+};
+upgrade();
+function compute() {
+  const donors = db.users.filter(u => u.role === 'Donor');
+  const requesters = db.users.filter(u => u.role === 'Requester');
+  const open = db.requests.filter(r => r.status === 'Open');
+  const count = (rows, key, value) => rows.filter(r => r[key] === value).length;
+  return {
+    stats: {users: db.users.length, donors: donors.length, available: count(donors, 'status', 'Active'), requesters: requesters.length,
+      blocked: count(requesters, 'status', 'Blocked'), open: open.length, urgent: count(open, 'urgency', 'Urgent')},
+    groups: Object.fromEntries(Object.keys(SAMPLE.groups).map(g => [g, count(donors, 'group', g)])),
+    contacts: Object.fromEntries(Object.keys(colors).map(c => [c, count(db.contacts, 'status', c)])),
+    requests: db.requests
+  };
+}
+
+const options = {role:['Donor','Requester'], group:Object.keys(SAMPLE.groups), status:['Active','Blocked']};
+const btn = 'rounded-lg bg-red-600 hover:bg-red-700 text-white text-sm font-semibold px-4 py-2';
+const input = 'w-full rounded-lg bg-white border border-red-100 px-3 py-2 text-sm';
+const card = 'bg-white rounded-2xl shadow-lg shadow-red-900/5 ring-1 ring-red-100 p-5';
+let view = 'Dashboard', editing = null, query = '', sortBy = '', sortDir = 1;
+
+const isReq = () => view === 'Blood requests';
+const isContact = () => view === 'Contact requests';
+const list = () => isReq() ? db.requests : isContact() ? db.contacts : db.users;
+const fields = () => isReq() ? ['name','group','location','date','urgency','status'] : isContact() ? ['name','donor','date','status'] : ['name','role','group','location','status'];
+const choices = f => f === 'urgency' ? ['Normal','Urgent'] : f === 'status' && isReq() ? Object.keys(badge) : f === 'status' && isContact() ? ['Pending','Accepted','Rejected'] : options[f];
+
+function field(f, v = '') {
+  const c = choices(f);
+  return `<label class="text-xs text-slate-500 capitalize">${f}${c
+    ? `<select name="${f}" class="${input}">${c.map(o => `<option ${o === v ? 'selected' : ''}>${o}</option>`).join('')}</select>`
+    : `<input name="${f}" required value="${esc(v)}" class="${input}">`}</label>`;
+}
+
+function table() {
+  const role = {Donors:'Donor', Requesters:'Requester'}[view];
+  const rows = list().map((r, i) => [r, i]).filter(([r]) =>
+    (!role || r.role === role) && Object.values(r).join(' ').toLowerCase().includes(query));
+  if (sortBy) rows.sort(([a], [b]) => String(a[sortBy]).localeCompare(String(b[sortBy])) * sortDir);
+  $('table').innerHTML = `<table class="w-full text-sm text-left whitespace-nowrap">
+    <tr class="border-b text-slate-500 capitalize">${fields().map(f => `<th class="p-2 bg-rose-50/60 text-xs"><button data-sort="${f}" class="capitalize">${f} ↕</button></th>`).join('')}<th class="p-2 bg-rose-50/60 text-xs">Action</th></tr>
+    ${rows.map(([r, i]) => `<tr class="border-b border-red-50">${fields().map(f => `<td class="px-2 py-3 tabular-nums">${esc(r[f])}</td>`).join('')}
+      <td class="p-2"><button data-edit="${i}" class="font-bold text-blue-600 mr-3">Edit</button><button data-del="${i}" class="font-bold text-red-600">Delete</button></td></tr>`).join('')}
+  </table>${rows.length ? '' : '<p class="p-3 text-slate-500">No records</p>'}`;
+}
+
+function open_(name) {
+  view = name; editing = null; query = '';
+  const dash = name === 'Dashboard';
+  [...document.querySelector('main').children].forEach(el => {
+    if (el.id !== 'page' && el.tagName !== 'HEADER') el.classList.toggle('hidden', !dash);
+  });
+  $('page').classList.toggle('hidden', dash);
+  document.querySelector('h1').textContent = dash ? 'Admin dashboard' : name;
+  [...$('nav').children].forEach(a => {
+    const on = a.textContent === name;
+    ['bg-gradient-to-r','from-white','to-white'].forEach(c => a.classList.toggle(c, on)); a.classList.toggle('text-red-700', on);
+  });
+  if (dash) render(compute()); else draw();
+}
+
+function canGive(donor, patient) {
+  const antigens = g => g.slice(0, -1).replace('O', '').split('');
+  return antigens(donor).every(a => antigens(patient).includes(a)) && (!donor.endsWith('+') || patient.endsWith('+'));
+}
+function matches(group) {
+  const found = db.users.filter(u => u.role === 'Donor' && u.status === 'Active' && canGive(u.group, group));
+  $('matches').innerHTML = found.map(u => `<p class="border-b border-red-50 py-2"><b>${esc(u.group)}</b> ${esc(u.name)}, ${esc(u.location)}</p>`).join('') || '<p class="text-slate-500">No matching donors</p>';
+}
+
+function draw() {
+  if (view === 'Find donor') {
+    $('page').innerHTML = `<div class="${card} space-y-3 text-sm">${field('group').replace('>group<', '>Patient blood group<')}<div id="matches"></div><p class="text-xs text-slate-500">Red cell matching only. The hospital must confirm with a crossmatch.</p></div>`;
+    matches(options.group[0]);
+  } else if (view === 'Activity') {
+    $('page').innerHTML = `<div class="${card} text-sm">${(db.log || []).map(l => `<p class="border-b border-red-50 py-2">${esc(l)}</p>`).join('') || 'No activity yet'}</div>`;
+  } else if (view === 'Reports') {
+    $('page').innerHTML = `<div class="${card} flex flex-wrap gap-3"><button data-csv="users" class="${btn}">Export users (CSV)</button><button data-csv="requests" class="${btn}">Export requests (CSV)</button><button data-backup="1" class="${btn}">Download backup</button><label class="text-sm">Restore backup <input id="restore" type="file" accept=".json"></label></div>`;
+  } else if (view === 'System settings') {
+    $('page').innerHTML = `<form id="settings" class="${card} space-y-3 max-w-md">
+      <label class="block text-sm">Site name<input name="siteName" required value="${esc(db.settings.siteName)}" class="${input}"></label>
+      <label class="block text-sm">Admin name<input name="adminName" required value="${esc(db.settings.adminName)}" class="${input}"></label>
+      <button class="${btn}">Save settings</button><span id="saved" class="ml-3 text-sm text-green-600"></span></form>`;
+  } else {
+    const r = editing === null ? {role: view === 'Requesters' ? 'Requester' : 'Donor'} : list()[editing];
+    $('page').innerHTML = `<form id="record" class="${card} grid sm:grid-cols-3 lg:grid-cols-6 gap-3 items-end">
+        ${fields().map(f => field(f, r[f])).join('')}<button class="${btn}">${editing === null ? 'Add' : 'Save'}</button></form>
+      <div class="${card}"><input id="find" type="search" aria-label="Search" placeholder="Search" class="${input} mb-3"><div id="table" class="overflow-x-auto"></div></div>`;
+    table();
+  }
+}
+
+$('nav').addEventListener('click', e => {
+  const a = e.target.closest('a'); if (!a) return;
+  e.preventDefault();
+  if (a.textContent === 'Logout') alert('Logout needs a real login system on your backend.');
+  else open_(a.textContent);
+});
+$('rows').addEventListener('click', e => {
+  if (e.target.closest('a')) { e.preventDefault(); open_('Blood requests'); }
+});
+$('page').addEventListener('input', e => {
+  if (e.target.id === 'find') { query = e.target.value.toLowerCase(); table(); }
+});
+$('page').addEventListener('submit', e => {
+  e.preventDefault();
+  const data = Object.fromEntries(new FormData(e.target));
+  if (e.target.id === 'settings') { db.settings = data; save('Changed settings'); branding(); $('saved').textContent = 'Saved'; return; }
+  if (editing === null) list().unshift(data); else list()[editing] = data;
+  const msg = `${editing === null ? 'Added' : 'Edited'} ${data.name}`; editing = null; save(msg); draw();
+});
+$('page').addEventListener('click', e => {
+  const {edit, del, csv, sort, backup} = e.target.dataset;
+  if (sort) { sortDir = sortBy === sort ? -sortDir : 1; sortBy = sort; table(); }
+  if (backup) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(db)], {type:'application/json'}));
+    a.download = 'bloodlink-backup.json'; a.click();
+  }
+  if (edit !== undefined) { editing = +edit; draw(); }
+  if (del !== undefined) {
+    if (e.target.textContent !== 'Confirm delete') { e.target.textContent = 'Confirm delete'; return; }
+    const [gone] = list().splice(+del, 1); editing = null; save(`Deleted ${gone.name}`); draw();
+  }
+  if (csv && db[csv].length) {
+    const cell = v => `"${String(v).replace(/^[=+\-@]/, "'$&").replace(/"/g, '""')}"`;
+    const text = [Object.keys(db[csv][0]), ...db[csv].map(Object.values)].map(r => r.map(cell).join(',')).join('\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['\ufeff' + text], {type:'text/csv'}));
+    a.download = csv + '.csv'; a.click();
+  }
+});
+$('page').addEventListener('change', async e => {
+  if (view === 'Find donor') matches(e.target.value);
+  if (e.target.id === 'restore') {
+    try {
+      const d = JSON.parse(await e.target.files[0].text());
+      if (!Array.isArray(d.users) || !Array.isArray(d.requests) || !d.settings) throw new Error();
+      db = d; upgrade(); save('Restored a backup'); branding(); alert('Backup restored');
+    } catch (err) { alert('That file is not a BloodLink backup.'); }
+  }
+});
+function branding() {
+  document.querySelector('aside > div').textContent = db.settings.siteName;
+  document.querySelector('header .font-bold.text-sm, header p.text-sm').textContent = db.settings.adminName;
+}
+const icons = {
+  'Contact requests':'M4 5h16v14H4zM4 7l8 6 8-6',
+  Dashboard:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
+  Users:'M9 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM3 20c0-3.300 2.700-6 6-6s6 2.700 6 6M16 5a3 3 0 010 6M17 14c2.400.6 4 2.800 4 6',
+  Donors:'M12 3s6 6.500 6 11a6 6 0 01-12 0c0-4.500 6-11 6-11z',
+  Requesters:'M12 12a4 4 0 100-8 4 4 0 000 8zM5 20c0-3.500 3-6 7-6s7 2.500 7 6',
+  'Blood requests':'M7 3h10v18H7zM10 8h4M10 12h4M10 16h2',
+  'Find donor':'M11 18a7 7 0 100-14 7 7 0 000 14zM16 16l5 5',
+  Activity:'M3 12h4l3-7 4 14 3-7h4',
+  Reports:'M4 20h16M7 16v-5M12 16V5M17 16V9',
+  'System settings':'M4 7h16M4 17h16M9 4v6M15 14v6',
+  Logout:'M10 4H5v16h5M15 8l4 4-4 4M19 12H9'
+};
+[...$('nav').children].forEach(a => a.insertAdjacentHTML('afterbegin', `<svg class="w-[18px] h-[18px] fill-none stroke-current stroke-2" viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[a.textContent]}"/></svg>`));
+// ---- Profile, calendar and donor contacts ----
+$('nav').insertAdjacentHTML('beforebegin', '<div id="profile" class="flex items-center gap-3 mx-3 mt-4 p-3 rounded-xl bg-white/5 text-sm font-semibold text-white"><span class="grid place-items-center w-9 h-9 rounded-full bg-red-600"></span><p></p></div>');
+const baseBranding = branding;
+branding = () => {
+  baseBranding();
+  document.querySelector('#profile p').textContent = db.settings.adminName;
+  document.querySelector('#profile span').textContent = db.settings.adminName.slice(0, 1).toUpperCase();
+};
+document.querySelector('main').insertAdjacentHTML('beforeend', '<section class="max-w-6xl mx-auto grid lg:grid-cols-2 gap-4"><div id="calendar" class="bg-white rounded-2xl shadow-lg shadow-red-900/5 ring-1 ring-red-100 overflow-hidden"></div><div id="people" class="bg-white rounded-2xl shadow-lg shadow-red-900/5 ring-1 ring-red-100 p-5"></div></section>');
+let month = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+function widgets() {
+  const y = month.getFullYear(), m = month.getMonth(), short = month.toLocaleString('en', {month:'short'});
+  const days = new Date(y, m + 1, 0).getDate();
+  const busy = new Set(db.requests.map(r => r.date));
+  $('calendar').innerHTML = `<div class="flex justify-between items-center font-semibold p-4 border-b border-red-100">
+      <button data-move="-1" aria-label="Previous month">‹</button><span>${month.toLocaleString('en', {month:'long', year:'numeric'})}</span><button data-move="1" aria-label="Next month">›</button></div>
+    <div class="grid grid-cols-7 text-center text-sm gap-y-2 p-4">${['Su','Mo','Tu','We','Th','Fr','Sa'].map(d => `<b class="text-slate-400">${d}</b>`).join('')}
+    ${'<span></span>'.repeat(month.getDay())}${Array.from({length:days}, (_, i) => `<span class="mx-auto w-7 h-7 grid place-items-center rounded-full ${busy.has(`${short} ${i + 1}`) ? 'bg-gradient-to-r from-white to-white text-red-700' : ''}">${i + 1}</span>`).join('')}</div>`;
+  $('people').innerHTML = '<h2 class="font-bold mb-3">Donor contacts</h2><div class="grid sm:grid-cols-2 gap-3 text-sm">' + db.users.filter(u => u.role === 'Donor').slice(0, 6).map(u => `
+    <div class="flex items-center gap-3"><span class="w-10 h-10 shrink-0 grid place-items-center rounded-full bg-violet-100 text-violet-700 font-bold text-xs">${esc(u.group)}</span><p><b>${esc(u.name)}</b><br><span class="text-slate-500">${esc(u.location)}</span></p></div>`).join('') + '</div>';
+}
+$('calendar').addEventListener('click', e => {
+  const move = e.target.dataset.move;
+  if (move) { month.setMonth(month.getMonth() + +move); widgets(); }
+});
+const baseRows = showRows;
+showRows = () => { baseRows(); widgets(); };
+widgets();
+branding();
+load();
+</script>
+</body>
+</html>
