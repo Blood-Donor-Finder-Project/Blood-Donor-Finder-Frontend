@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#DC2626" />
+    <title>BloodLink | Chat / Messages</title>
+    <link rel="stylesheet" href="../css/dashboard.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <header class="sidebar-header">
+          <a class="brand" href="dashboard.html" aria-label="BloodLink dashboard">
+            <span class="brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 40 48"><path d="M20 2C15.2 10.1 7 20.1 7 30.1C7 39.3 12.8 46 20 46C27.2 46 33 39.3 33 30.1C33 20.1 24.8 10.1 20 2Z" fill="currentColor"/><path d="M13.5 31.5C14.2 36.2 16.8 38.8 20.5 39.8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>
+            </span>
+            <span>BloodLink</span>
+          </a>
+        </header>
+
+        <nav class="sidebar-nav" aria-label="Main navigation">
+          <a class="nav-item" href="dashboard.html">
+            <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
+            <span>Dashboard</span>
+          </a>
+          <a class="nav-item" href="findblood-donors.html">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c.7-4.2 3.3-7 8-7s7.3 2.8 8 7"/></svg>
+            <span>Find Blood Donors</span>
+          </a>
+          <a class="nav-item" href="blood-requests.html">
+            <svg viewBox="0 0 24 24"><path d="M12 21s-7-4.6-7-11a4 4 0 0 1 7-2.7A4 4 0 0 1 19 10c0 6.4-7 11-7 11z"/><path d="M12 8v6M9 11h6"/></svg>
+            <span>Create Blood Request</span>
+          </a>
+          <a class="nav-item active" href="messages.html" data-message-nav aria-current="page">
+            <svg viewBox="0 0 24 24"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"/><path d="M8 10h8M8 14h5"/></svg>
+            <span>Chat / Messages</span>
+            <b class="nav-badge" hidden>0</b>
+          </a>
+          <a class="nav-item" href="notifications.html" data-notification-nav>
+            <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>
+            <span>Notifications</span>
+            <b class="nav-badge">5</b>
+          </a>
+          <a class="nav-item" href="profile.html">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c.7-4.2 3.3-7 8-7s7.3 2.8 8 7"/></svg>
+            <span>My Profile</span>
+          </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+          <div class="help-card">
+            <span class="help-heart" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8z"/><path d="M12 8v7M8.5 11.5h7"/></svg></span>
+            <p>Together, we can save more lives.</p>
+          </div>
+          <button id="logout-button" class="logout-button" type="button">
+            <svg viewBox="0 0 24 24"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/></svg>
+            <span>Logout</span>
+          </button>
+        </div>
+      </aside>
+
+      <section class="workspace">
+        <header class="topbar">
+          <button class="icon-button menu-button" type="button" aria-label="Open menu">
+            <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+          <label class="search-box">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+            <input type="search" name="global-search" autocomplete="off" placeholder="Search donors, hospitals..." aria-label="Search donors and hospitals" />
+          </label>
+          <div class="topbar-actions">
+            <a class="icon-button bell-button" href="notifications.html" aria-label="Notifications">
+              <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>
+              <b>5</b>
+            </a>
+            <span class="profile-divider"></span>
+            <div class="profile">
+              <div class="avatar" aria-hidden="true">SR</div>
+              <div><strong id="profile-name">Sokha Rith</strong><small>Requester</small></div>
+            </div>
+          </div>
+        </header>
+
+        <main class="main-content messages-main">
+          <section class="page-heading messages-heading">
+            <div><h1 id="dashboard-title">Chat / Messages</h1><p class="page-subtitle">Talk to donors about your request.</p></div>
+          </section>
+
+          <section class="messages-card" aria-label="Messages">
+            <aside class="conversation-panel">
+              <label class="conversation-search">
+                <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+                <input id="conversation-search" type="search" placeholder="Search conversations" aria-label="Search conversations" />
+              </label>
+              <div id="conversation-list" class="conversation-list"></div>
+            </aside>
+
+            <section class="chat-panel" aria-label="Current conversation">
+              <button id="chat-back" class="chat-back" type="button" aria-label="Back to conversations">
+                <svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
+              </button>
+              <header class="chat-header">
+                <div id="chat-avatar" class="chat-avatar" aria-hidden="true">DC</div>
+                <div class="chat-person"><strong id="chat-name">Dara Chan</strong><div><span id="chat-blood" class="chat-blood">A+</span><span id="chat-location" class="chat-location">Phnom Penh</span><span class="available-label">Available</span></div><small class="chat-demo">Demo: messages aren't delivered yet.</small></div>
+              </header>
+              <div id="message-list" class="message-list" aria-live="polite" aria-label="Messages"></div>
+              <form id="message-form" class="message-form">
+                <label for="message-input" class="sr-only">Type a message</label>
+                <textarea id="message-input" maxlength="1000" rows="1" placeholder="Type a message" aria-label="Type a message"></textarea>
+                <button id="send-button" class="send-button" type="submit" aria-label="Send message" disabled>
+                  <svg viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/></svg>
+                </button>
+              </form>
+            </section>
+          </section>
+        </main>
+      </section>
+    </div>
+    <script type="module" src="../js/sidebar.js"></script>
+    <script type="module" src="../js/messages.js"></script>
+  </body>
+</html>

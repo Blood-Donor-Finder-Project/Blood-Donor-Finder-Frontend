@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#DC2626" />
+    <title>BloodLink | Blood Requests</title>
+    <link rel="stylesheet" href="../css/dashboard.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <header class="sidebar-header">
+          <a class="brand" href="dashboard.html" aria-label="BloodLink dashboard">
+            <span class="brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 40 48">
+                <path d="M20 2C15.2 10.1 7 20.1 7 30.1C7 39.3 12.8 46 20 46C27.2 46 33 39.3 33 30.1C33 20.1 24.8 10.1 20 2Z" fill="currentColor"/>
+                <path d="M13.5 31.5C14.2 36.2 16.8 38.8 20.5 39.8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+              </svg>
+            </span>
+            <span>BloodLink</span>
+          </a>
+        </header>
+
+        <nav class="sidebar-nav" aria-label="Main navigation">
+          <a class="nav-item" href="dashboard.html">
+            <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
+            <span>Dashboard</span>
+          </a>
+          <a class="nav-item" href="findblood-donors.html">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c.7-4.2 3.3-7 8-7s7.3 2.8 8 7"/></svg>
+            <span>Find Blood Donors</span>
+          </a>
+          <a class="nav-item active" href="blood-requests.html" aria-current="page">
+            <svg viewBox="0 0 24 24"><path d="M12 21s-7-4.6-7-11a4 4 0 0 1 7-2.7A4 4 0 0 1 19 10c0 6.4-7 11-7 11z"/><path d="M12 8v6M9 11h6"/></svg>
+            <span>Create Blood Request</span>
+          </a>
+          <a class="nav-item" href="messages.html" data-message-nav>
+            <svg viewBox="0 0 24 24"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"/><path d="M8 10h8M8 14h5"/></svg>
+            <span>Chat / Messages</span>
+            <b class="nav-badge">3</b>
+          </a>
+          <a class="nav-item" href="notifications.html" data-notification-nav>
+            <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>
+            <span>Notifications</span>
+            <b class="nav-badge">5</b>
+          </a>
+          <a class="nav-item" href="profile.html">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c.7-4.2 3.3-7 8-7s7.3 2.8 8 7"/></svg>
+            <span>My Profile</span>
+          </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+          <div class="help-card">
+            <span class="help-heart" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8z"/><path d="M12 8v7M8.5 11.5h7"/></svg>
+            </span>
+            <p>Together, we can save more lives.</p>
+          </div>
+          <button id="logout-button" class="logout-button" type="button">
+            <svg viewBox="0 0 24 24"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/></svg>
+            <span>Logout</span>
+          </button>
+        </div>
+      </aside>
+
+      <section class="workspace">
+        <header class="topbar">
+          <button class="icon-button menu-button" type="button" aria-label="Open menu">
+            <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+          <label class="search-box">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+            <input type="search" name="global-search" autocomplete="off" placeholder="Search donors, hospitals..." aria-label="Search donors and hospitals" />
+          </label>
+          <div class="topbar-actions">
+            <a class="icon-button bell-button" href="notifications.html" aria-label="Notifications">
+              <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>
+              <b>5</b>
+            </a>
+            <span class="profile-divider"></span>
+            <div class="profile">
+              <div class="avatar" aria-hidden="true">SR</div>
+              <div>
+                <strong id="profile-name">Sokha Rith</strong>
+                <small>Requester</small>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <main class="main-content requests-main">
+          <section class="page-heading requests-heading">
+            <div>
+              <h1 id="dashboard-title">Blood Requests</h1>
+              <p class="page-subtitle">Create and track your blood donation requests.</p>
+            </div>
+            <button id="open-request-modal" class="primary-button" type="button">
+              <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+              <span>New Blood Request</span>
+            </button>
+          </section>
+
+          <section class="request-summary" aria-label="Request summary">
+            <article class="summary-card"><span class="summary-icon red"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.6-7-11a4 4 0 0 1 7-2.7A4 4 0 0 1 19 10c0 6.4-7 11-7 11z"/><path d="M12 8v6M9 11h6"/></svg></span><div><p>Total Requests</p><strong id="total-count">4</strong></div></article>
+            <article class="summary-card"><span class="summary-icon amber"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><div><p>Open</p><strong id="pending-count">2</strong></div></article>
+            <article class="summary-card"><span class="summary-icon blue"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2"/><path d="M3 21c.6-4.5 2.7-7 6-7s5.4 2.5 6 7"/></svg></span><div><p>Cancelled</p><strong id="matched-count">1</strong></div></article>
+            <article class="summary-card"><span class="summary-icon green"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16 9"/></svg></span><div><p>Fulfilled</p><strong id="fulfilled-count">1</strong></div></article>
+          </section>
+
+          <section class="requests-panel">
+            <header class="requests-panel-header">
+              <h2>My Requests</h2>
+              <label class="request-filter">
+                <span>Filter</span>
+                <select id="status-filter" aria-label="Filter requests by status">
+                  <option value="All">All status</option>
+                  <option value="Open">Open</option>
+                  <option value="Fulfilled">Fulfilled</option>
+                  <option value="Cancelled">Cancelled</option>
+                </select>
+              </label>
+            </header>
+            <div class="request-table-wrap">
+              <table class="request-table">
+                <thead><tr><th>Request ID</th><th>Blood Type</th><th>Hospital</th><th>Urgency</th><th>Status</th><th>Created</th><th>Action</th></tr></thead>
+                <tbody id="request-table-body"></tbody>
+              </table>
+            </div>
+          </section>
+        </main>
+      </section>
+    </div>
+
+    <div id="request-modal" class="modal-backdrop" hidden>
+      <section class="request-modal" role="dialog" aria-modal="true" aria-labelledby="request-modal-title">
+        <header class="request-modal-header">
+          <div><p>New request</p><h2 id="request-modal-title">Create Blood Request</h2></div>
+          <button id="close-request-modal" class="modal-close" type="button" aria-label="Close">×</button>
+        </header>
+        <form id="request-form" novalidate>
+          <div class="request-modal-body">
+            <section class="request-section" aria-labelledby="patient-section-title">
+              <h3 id="patient-section-title">Patient</h3>
+              <div class="request-section-grid">
+                <div class="form-field"><label for="request-patient">Patient name <span class="required-mark">*</span></label><input id="request-patient" name="patientName" type="text" placeholder="Enter patient name" required /><small class="field-error"></small></div>
+                <div class="form-field"><label for="request-blood">Blood type <span class="required-mark">*</span></label><select id="request-blood" name="bloodType" required><option value="">Select blood type</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select><small class="field-error"></small></div>
+                <div class="form-field"><label for="request-units">Units needed <span class="required-mark">*</span></label><input id="request-units" name="units" type="number" min="1" step="1" value="1" required /><small class="field-error"></small></div>
+                <div class="form-field"><label for="request-urgency">Urgency <span class="required-mark">*</span></label><select id="request-urgency" name="urgency" required><option value="">Select urgency</option><option>Critical</option><option>High</option><option>Medium</option><option>Low</option></select><small class="field-error"></small></div>
+              </div>
+            </section>
+
+            <section class="request-section" aria-labelledby="hospital-section-title">
+              <h3 id="hospital-section-title">Hospital</h3>
+              <div class="request-section-grid">
+                <div class="form-field"><label for="request-hospital">Hospital name <span class="required-mark">*</span></label><input id="request-hospital" name="hospital" type="text" placeholder="Enter hospital name" required /><small class="field-error"></small></div>
+                <div class="form-field"><label for="request-location">City / Province <span class="required-mark">*</span></label><select id="request-location" name="location" required><option value="">Select province</option></select><small class="field-error"></small></div>
+              </div>
+            </section>
+
+            <section class="request-section" aria-labelledby="contact-section-title">
+              <h3 id="contact-section-title">Contact</h3>
+              <div class="request-section-grid">
+                <div class="form-field"><label for="request-contact">Contact person <span class="required-mark">*</span></label><input id="request-contact" name="contactPerson" type="text" placeholder="Enter contact name" required /><small class="field-error"></small></div>
+                <div class="form-field"><label for="request-phone">Phone number <span class="required-mark">*</span></label><input id="request-phone" name="phone" type="tel" placeholder="Enter phone number" required /><small class="field-error"></small></div>
+                <div class="form-field"><label for="request-needed-by">Needed by <span class="required-mark">*</span></label><input id="request-needed-by" name="neededBy" type="datetime-local" required /><small class="field-error"></small></div>
+                <div class="form-field"><label for="request-relationship">Relationship to patient <span class="optional-label">(optional)</span></label><input id="request-relationship" name="relationship" type="text" placeholder="e.g. Family member" /><small class="field-error"></small></div>
+                <div class="form-field full"><label for="request-notes">Notes <span class="optional-label">(optional)</span></label><textarea id="request-notes" name="notes" rows="4" placeholder="Additional details"></textarea><small class="field-error"></small></div>
+              </div>
+            </section>
+          </div>
+          <div class="request-consent">
+            <label for="request-consent"><input id="request-consent" name="consent" type="checkbox" required /> <span>I agree to share my contact details with donors who respond.</span></label>
+            <small id="request-consent-error" class="field-error"></small>
+          </div>
+          <footer class="request-modal-actions"><button id="cancel-request" class="secondary-button" type="button">Cancel</button><button class="submit-request" type="submit">Submit Request</button></footer>
+        </form>
+      </section>
+    </div>
+
+    <script type="module" src="../js/sidebar.js"></script>
+    <script type="module" src="../js/blood-requests.js"></script>
+  </body>
+</html>

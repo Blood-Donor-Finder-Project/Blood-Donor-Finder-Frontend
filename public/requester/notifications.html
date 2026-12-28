@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#DC2626" />
+    <title>BloodLink | Notifications</title>
+    <link rel="stylesheet" href="../css/dashboard.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <header class="sidebar-header">
+          <a class="brand" href="dashboard.html" aria-label="BloodLink dashboard">
+            <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 48"><path d="M20 2C15.2 10.1 7 20.1 7 30.1C7 39.3 12.8 46 20 46C27.2 46 33 39.3 33 30.1C33 20.1 24.8 10.1 20 2Z" fill="currentColor"/><path d="M13.5 31.5C14.2 36.2 16.8 38.8 20.5 39.8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg></span>
+            <span>BloodLink</span>
+          </a>
+        </header>
+        <nav class="sidebar-nav" aria-label="Main navigation">
+          <a class="nav-item" href="dashboard.html"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><span>Dashboard</span></a>
+          <a class="nav-item" href="findblood-donors.html"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c.7-4.2 3.3-7 8-7s7.3 2.8 8 7"/></svg><span>Find Blood Donors</span></a>
+          <a class="nav-item" href="blood-requests.html"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.6-7-11a4 4 0 0 1 7-2.7A4 4 0 0 1 19 10c0 6.4-7 11-7 11z"/><path d="M12 8v6M9 11h6"/></svg><span>Create Blood Request</span></a>
+          <a class="nav-item" href="hospitals.html"><svg viewBox="0 0 24 24"><path d="M3 21V5l9-3 9 3v16M9 21v-6h6v6M12 7v5M9.5 9.5h5"/></svg><span>Nearby Hospitals</span></a>
+          <a class="nav-item" href="messages.html" data-message-nav><svg viewBox="0 0 24 24"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"/><path d="M8 10h8M8 14h5"/></svg><span>Chat / Messages</span><b class="nav-badge">3</b></a>
+          <a class="nav-item active" href="notifications.html" data-notification-nav aria-current="page"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg><span>Notifications</span><b class="nav-badge">5</b></a>
+          <a class="nav-item" href="profile.html"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c.7-4.2 3.3-7 8-7s7.3 2.8 8 7"/></svg><span>My Profile</span></a>
+        </nav>
+        <div class="sidebar-bottom">
+          <div class="help-card"><span class="help-heart" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8z"/><path d="M12 8v7M8.5 11.5h7"/></svg></span><p>Together, we can save more lives.</p></div>
+          <button id="logout-button" class="logout-button" type="button"><svg viewBox="0 0 24 24"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/></svg><span>Logout</span></button>
+        </div>
+      </aside>
+
+      <section class="workspace">
+        <header class="topbar">
+          <button class="icon-button menu-button" type="button" aria-label="Open menu"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+          <label class="search-box"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="search" name="global-search" autocomplete="off" placeholder="Search donors, hospitals..." aria-label="Search donors and hospitals" /></label>
+          <div class="topbar-actions">
+            <a class="icon-button bell-button" href="notifications.html" aria-label="Notifications"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg><b>5</b></a>
+            <span class="profile-divider"></span>
+            <div class="profile"><div class="avatar" aria-hidden="true">SR</div><div><strong id="profile-name">Sokha Rith</strong><small>Requester</small></div></div>
+          </div>
+        </header>
+
+        <main class="main-content notifications-main">
+          <section class="page-heading notifications-heading">
+            <div><h1>Notifications</h1><p class="page-subtitle">Track your requests, read updates and cancel a request while it is still open.</p></div>
+          </section>
+          <section class="notification-toolbar" aria-label="Notification filters">
+            <div class="notification-pills" role="tablist" aria-label="Notification filters">
+              <button class="notification-pill active" type="button" data-filter="All" role="tab" aria-selected="true">All</button>
+              <button class="notification-pill" type="button" data-filter="Unread" role="tab" aria-selected="false">Unread</button>
+              <button class="notification-pill" type="button" data-filter="Requests" role="tab" aria-selected="false">Requests</button>
+              <button class="notification-pill" type="button" data-filter="Messages" role="tab" aria-selected="false">Messages</button>
+            </div>
+            <button id="mark-all-read" class="mark-read-button" type="button">Mark all as read</button>
+          </section>
+          <section class="notification-card" aria-live="polite">
+            <div class="notification-card-header"><h2 id="notification-result-count">6 notifications</h2></div>
+            <div id="notification-list" class="notification-list"></div>
+          </section>
+        </main>
+      </section>
+    </div>
+
+    <div id="cancel-request-modal" class="profile-modal-backdrop" hidden>
+      <section class="profile-modal confirm-modal" role="dialog" aria-modal="true" aria-labelledby="cancel-modal-title">
+        <header class="profile-modal-header"><h2 id="cancel-modal-title">Cancel this request?</h2><button class="modal-x" type="button" data-close-cancel aria-label="Close cancel confirmation">×</button></header>
+        <div class="cancel-modal-body">
+          <label for="cancel-reason">Reason</label>
+          <select id="cancel-reason"><option>No longer needed</option><option>Found blood elsewhere</option><option>Created by mistake</option><option>Other</option></select>
+          <p id="accepted-note" class="accepted-cancel-note" hidden>A donor has accepted this request. They will be notified.</p>
+        </div>
+        <footer class="profile-modal-actions"><button class="secondary-profile-button" type="button" data-close-cancel>Keep request</button><button id="confirm-cancel-request" class="primary-profile-button" type="button">Cancel request</button></footer>
+      </section>
+    </div>
+    <div id="notification-toast" class="profile-toast" role="status" aria-live="polite" hidden></div>
+    <script type="module" src="../js/sidebar.js"></script>
+    <script type="module" src="../js/notifications.js"></script>
+  </body>
+</html>

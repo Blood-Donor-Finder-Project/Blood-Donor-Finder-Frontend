@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#DC2626" />
+    <title>BloodLink | Requester Login</title>
+    <link rel="stylesheet" href="../css/login.css" />
+  </head>
+  <body>
+    <main class="login-shell">
+      <section class="brand-panel" aria-label="BloodLink welcome">
+        <div class="brand-content">
+          <a class="brand-lockup" href="login.html" aria-label="BloodLink login">
+            <span class="brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 40 48" role="img">
+                <path d="M20 2C15.2 10.1 7 20.1 7 30.1C7 39.3 12.8 46 20 46C27.2 46 33 39.3 33 30.1C33 20.1 24.8 10.1 20 2Z" fill="currentColor"/>
+                <path d="M13.5 31.5C14.2 36.2 16.8 38.8 20.5 39.8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+              </svg>
+            </span>
+            <span>BloodLink</span>
+          </a>
+          <div class="brand-copy">
+            <p class="brand-tagline">Connect <span>•</span> Donate <span>•</span> Save Lives</p>
+            <h1>Welcome back</h1>
+            <p>Log in to continue connecting with donors and helping save lives.</p>
+            <ul class="brand-benefits" aria-label="BloodLink benefits">
+              <li><span aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>Find compatible donors</li>
+              <li><span aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>Request blood quickly</li>
+              <li><span aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-8 9-4.5-1.5-8-4-8-9V5l8-3 8 3z"/><rect x="9" y="10" width="6" height="5" rx="1"/><path d="M10.5 10V8.5a1.5 1.5 0 0 1 3 0V10"/></svg></span>Private contact details</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="form-panel">
+        <div class="mobile-brand" aria-label="BloodLink">
+          <span class="mobile-mark" aria-hidden="true">
+            <svg viewBox="0 0 40 48">
+              <path d="M20 2C15.2 10.1 7 20.1 7 30.1C7 39.3 12.8 46 20 46C27.2 46 33 39.3 33 30.1C33 20.1 24.8 10.1 20 2Z" fill="currentColor"/>
+            </svg>
+          </span>
+          <span>BloodLink</span>
+        </div>
+
+        <article class="form-card" aria-labelledby="login-title">
+          <header class="form-header">
+            <h2 id="login-title">Log in to your account</h2>
+            <p>Enter your details to continue</p>
+          </header>
+
+          <div id="auth-message" class="auth-message" role="alert" aria-live="assertive"></div>
+          <div id="lock-message" class="lock-message" role="status" aria-live="polite"></div>
+
+          <form id="login-form" novalidate>
+            <div class="field">
+              <label for="email">Email</label>
+              <div class="input-wrap">
+                <svg class="input-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                <input id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com" aria-describedby="email-error" />
+              </div>
+              <p id="email-error" class="field-error" aria-live="polite"></p>
+            </div>
+
+            <div class="field">
+              <label for="password">Password</label>
+              <div class="password-wrap">
+                <svg class="input-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" aria-describedby="password-error" />
+                <button id="password-toggle" class="password-toggle" type="button" aria-label="Show password" aria-pressed="false">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.06 12.35a1 1 0 0 1 0-.7C3.5 8 7.3 5 12 5s8.5 3 9.94 6.65a1 1 0 0 1 0 .7C20.5 16 16.7 19 12 19s-8.5-3-9.94-6.65z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+              </div>
+              <p id="caps-lock-message" class="caps-lock-message" aria-live="polite">Caps Lock is on</p>
+              <p id="password-error" class="field-error" aria-live="polite"></p>
+            </div>
+
+            <div class="form-options">
+              <label class="remember">
+                <input id="remember" name="remember" type="checkbox" />
+                <span>Remember me</span>
+              </label>
+              <a id="forgot-link" href="forgot-password.html">Forgot password?</a>
+            </div>
+
+            <button id="login-button" class="login-button" type="submit">
+              <span class="spinner" aria-hidden="true"></span>
+              <span class="button-label">Log in</span>
+            </button>
+          </form>
+
+          <p class="register-copy">Don't have an account? <a href="register.html">Register</a></p>
+        </article>
+      </section>
+    </main>
+
+    <script type="module" src="../js/login.js"></script>
+  </body>
+</html>
