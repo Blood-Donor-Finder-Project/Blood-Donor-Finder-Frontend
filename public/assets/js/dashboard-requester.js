@@ -1,0 +1,140 @@
+import { getSession, clearSession, getUnreadConversationCount, getUnreadNotificationCount, getLoggedInUser } from "./store.js";
+import { populateLocationSelect } from "./locations.js";
+
+const session = getSession();
+if (!session) {
+  window.location.replace("login.html");
+} else {
+  const loggedInUser = getLoggedInUser();
+  document.querySelector("#profile-name").textContent = loggedInUser?.fullName || session.name || "Sokha Rith";
+  const fullNameInput = document.querySelector("#full-name");
+  if (fullNameInput) fullNameInput.value = session.name || "Sokha Rith";
+  const avatar = document.querySelector(".avatar");
+  const initials = String(loggedInUser?.fullName || session.name || "Sokha Rith")
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join("")
+    .toUpperCase();
+  avatar.textContent = initials;
+  if (loggedInUser?.photo) {
+    avatar.textContent = "";
+    avatar.style.backgroundImage = `url("${loggedInUser.photo}")`;
+    avatar.style.backgroundSize = "cover";
+    avatar.style.backgroundPosition = "center";
+  }
+}
+
+const profileForm = document.querySelector("#profile-form");
+if (profileForm) {
+  profileForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const fullName = form.elements.fullName.value.trim();
+    if (fullName) {
+      document.querySelector(".profile-card h2").textContent = fullName;
+      document.querySelector("#profile-name").textContent = fullName;
+    }
+  });
+}
+
+document.querySelector("#logout-button").addEventListener("click", () => {
+  clearSession();
+  window.location.assign("login.html");
+});
+
+const menuButton = document.querySelector(".menu-button");
+const sidebar = document.querySelector(".sidebar");
+menuButton?.addEventListener("click", () => {
+  sidebar?.classList.toggle("open");
+});
+document.addEventListener("click", (event) => {
+  if (window.innerWidth > 767 || !sidebar?.classList.contains("open")) return;
+  if (!sidebar.contains(event.target) && !menuButton?.contains(event.target)) {
+    sidebar.classList.remove("open");
+  }
+});
+
+const messageBadge = document.querySelector("[data-message-nav] .nav-badge");
+if (messageBadge) {
+  const unread = getUnreadConversationCount();
+  messageBadge.textContent = String(unread);
+  messageBadge.hidden = unread === 0;
+}
+
+function updateNotificationBadges() {
+  const unread = getUnreadNotificationCount();
+  const sidebarBadge = document.querySelector("[data-notification-nav] .nav-badge");
+  const bellBadge = document.querySelector(".bell-button b");
+  if (sidebarBadge) {
+    sidebarBadge.textContent = String(unread);
+    sidebarBadge.hidden = unread === 0;
+  }
+  if (bellBadge) {
+    bellBadge.textContent = String(unread);
+    bellBadge.hidden = unread === 0;
+  }
+}
+updateNotificationBadges();
+
+const locationFilter = document.querySelector("#location-filter");
+if (locationFilter) {
+  populateLocationSelect(locationFilter, { includeAll: true });
+}
+
+const nameFilter = document.querySelector("#donor-name-search");
+const bloodFilter = document.querySelector("#blood-filter");
+const availableFilter = document.querySelector(".available-check input");
+const donorGrid = document.querySelector(".donor-grid");
+const resultsHeading = document.querySelector(".donor-results h2");
+
+function filterDonors() {
+  if (!donorGrid || !resultsHeading) return;
+  const nameQuery = nameFilter?.value.trim().toLowerCase() || "";
+  const bloodQuery = bloodFilter?.value || "All blood types";
+  const locationQuery = locationFilter?.value || "All locations";
+  let visibleCount = 0;
+
+  donorGrid.querySelectorAll(".donor-card").forEach((card) => {
+    const name = card.querySelector("h3")?.textContent.trim().toLowerCase() || "";
+    const blood = card.querySelector(".blood-badge")?.textContent.trim() || "";
+    const locationText = card.querySelector(".donor-location")?.textContent || "";
+    const location = locationText.split("•")[0].trim();
+    const matchesName = !nameQuery || name.includes(nameQuery);
+    const matchesBlood = bloodQuery === "All blood types" || blood === bloodQuery;
+    const matchesLocation = locationQuery === "All locations" || location === locationQuery;
+    const matchesAvailable = !availableFilter?.checked || card.querySelector(".available-label");
+    const visible = matchesName && matchesBlood && matchesLocation && Boolean(matchesAvailable);
+    card.hidden = !visible;
+    if (visible) visibleCount += 1;
+  });
+
+  resultsHeading.textContent = visibleCount === 0
+    ? "No donors found"
+    : `${visibleCount} donor${visibleCount === 1 ? "" : "s"} found`;
+}
+
+nameFilter?.addEventListener("input", filterDonors);
+bloodFilter?.addEventListener("change", filterDonors);
+locationFilter?.addEventListener("change", filterDonors);
+availableFilter?.addEventListener("change", filterDonors);
+filterDonors();
+
+document.querySelectorAll(".donor-card").forEach((card) => {
+  const button = card.querySelector(".message-button");
+  if (!button) return;
+  button.addEventListener("click", () => {
+    const name = card.querySelector("h3")?.textContent.trim() || "Blood Donor";
+    const slug = card.dataset.donorId || name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    const bloodType = card.querySelector(".blood-badge")?.textContent.trim() || "";
+    const location = card.querySelector(".donor-location")?.textContent.split("•")[0].trim() || "";
+    const params = new URLSearchParams({
+      donor: slug,
+      name,
+      bloodType,
+      location
+    });
+    window.location.assign(`messages.html?${params.toString()}`);
+  });
+});

@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#DC2626" />
+    <title>BloodLink | Nearby Hospitals</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="../assets/css/dashboard-requesster.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <header class="sidebar-header">
+          <a class="brand" href="dashboard.html" aria-label="BloodLink dashboard">
+            <span class="brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 40 48">
+                <path d="M20 2C15.2 10.1 7 20.1 7 30.1C7 39.3 12.8 46 20 46C27.2 46 33 39.3 33 30.1C33 20.1 24.8 10.1 20 2Z" fill="currentColor"/>
+                <path d="M13.5 31.5C14.2 36.2 16.8 38.8 20.5 39.8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+              </svg>
+            </span>
+            <span>BloodLink</span>
+          </a>
+        </header>
+
+        <nav class="sidebar-nav" aria-label="Main navigation">
+          <a class="nav-item" href="dashboard.html">
+            <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
+            <span>Dashboard</span>
+          </a>
+          <a class="nav-item" href="findblood-donors.html">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c.7-4.2 3.3-7 8-7s7.3 2.8 8 7"/></svg>
+            <span>Find Blood Donors</span>
+          </a>
+          <a class="nav-item" href="blood-requests.html">
+            <svg viewBox="0 0 24 24"><path d="M12 21s-7-4.6-7-11a4 4 0 0 1 7-2.7A4 4 0 0 1 19 10c0 6.4-7 11-7 11z"/><path d="M12 8v6M9 11h6"/></svg>
+            <span>Create Blood Request</span>
+          </a>
+          <a class="nav-item" href="messages.html" data-message-nav>
+            <svg viewBox="0 0 24 24"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"/><path d="M8 10h8M8 14h5"/></svg>
+            <span>Chat / Messages</span>
+            <b class="nav-badge">3</b>
+          </a>
+          <a class="nav-item" href="notifications.html" data-notification-nav>
+            <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>
+            <span>Notifications</span>
+            <b class="nav-badge">5</b>
+          </a>
+          <a class="nav-item active" href="hospitals.html" aria-current="page">
+            <svg viewBox="0 0 24 24"><path d="M3 21V5l9-3 9 3v16M9 21v-6h6v6M12 7v5M9.5 9.5h5"/></svg>
+            <span>Nearby Hospitals</span>
+          </a>
+          <a class="nav-item" href="profile.html">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c.7-4.2 3.3-7 8-7s7.3 2.8 8 7"/></svg>
+            <span>My Profile</span>
+          </a>
+          <a class="nav-item" href="account-settings.html">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-1.82 1.82-.06-.06A1.7 1.7 0 0 0 16 18.36a1.7 1.7 0 0 0-1 .64l-.04.09V21h-2.6v-.91l-.04-.09a1.7 1.7 0 0 0-1-.64 1.7 1.7 0 0 0-1.88.34l-.06.06-1.82-1.82.06-.06A1.7 1.7 0 0 0 7.96 16a1.7 1.7 0 0 0-.64-1l-.09-.04H5.7v-2.6h1.53l.09-.04a1.7 1.7 0 0 0 .64-1 1.7 1.7 0 0 0-.34-1.88l-.06-.06L9.38 7.56l.06.06A1.7 1.7 0 0 0 11.32 7.96a1.7 1.7 0 0 0 1-.64l.04-.09V5.7h2.6v1.53l.04.09a1.7 1.7 0 0 0 1 .64 1.7 1.7 0 0 0 1.88-.34l.06-.06 1.82 1.82-.06.06A1.7 1.7 0 0 0 19.36 11a1.7 1.7 0 0 0 .64 1l.09.04H21.6v2.6h-1.53l-.09.04a1.7 1.7 0 0 0-.64 1z"/></svg>
+            <span>Account Settings</span>
+          </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+          <div class="help-card">
+            <span class="help-heart" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8z"/><path d="M12 8v7M8.5 11.5h7"/></svg>
+            </span>
+            <p>Together, we can save more lives.</p>
+          </div>
+          <button id="logout-button" class="logout-button" type="button">
+            <svg viewBox="0 0 24 24"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/></svg>
+            <span>Logout</span>
+          </button>
+        </div>
+      </aside>
+
+      <section class="workspace">
+        <header class="topbar">
+          <button class="icon-button menu-button" type="button" aria-label="Open menu">
+            <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+          <label class="search-box">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+            <input type="search" name="global-search" autocomplete="off" placeholder="Search donors, hospitals..." aria-label="Search donors and hospitals" />
+          </label>
+          <div class="topbar-actions">
+            <a class="icon-button bell-button" href="notifications.html" aria-label="Notifications">
+              <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>
+              <b>5</b>
+            </a>
+            <span class="profile-divider"></span>
+            <div class="profile">
+              <div id="top-avatar" class="avatar" aria-hidden="true">SR</div>
+              <div>
+                <strong id="profile-name">Sokha Rith</strong>
+                <small>Requester</small>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <main class="main-content hospitals-main">
+          <section class="page-heading"><div><h1>Nearby Hospitals</h1><p class="page-subtitle">Find hospitals and clinics close to you, then request blood at the one you choose.</p></div></section>
+          <section class="hospital-controls" aria-label="Hospital search controls">
+            <label class="area-search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="area-search-input" type="search" placeholder="Search area, e.g. Toul Kork, Siem Reap" aria-label="Search area in Cambodia" /></label>
+            <button id="use-location" class="location-button" type="button"><svg viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0z"/><circle cx="12" cy="10" r="2"/></svg><span>Use my location</span></button>
+            <div class="radius-pills" role="group" aria-label="Search radius">
+              <button type="button" data-radius="2">2 km</button><button class="active" type="button" data-radius="5">5 km</button><button type="button" data-radius="10">10 km</button>
+            </div>
+          </section>
+          <p id="hospital-status" class="hospital-status" aria-live="polite">Loading nearby hospitals...</p>
+          <section class="hospital-layout">
+            <div id="hospital-list" class="hospital-list" aria-label="Hospitals and clinics"></div>
+            <div id="hospital-map" class="hospital-map" role="region" aria-label="Map of nearby hospitals"></div>
+          </section>
+        </main>
+      </section>
+    </div>
+    <script type="module" src="../assets/js/sidebar.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script type="module" src="../assets/js/hospital-requester.js"></script>
+  </body>
+</html>
