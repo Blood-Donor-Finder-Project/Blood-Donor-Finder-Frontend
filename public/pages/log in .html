@@ -1,0 +1,138 @@
+﻿
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#A9162D">
+  <meta name="description" content="Sign in to your BLOODLINK donor or requester account.">
+  <title>Sign in | BLOODLINK</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.294.0/dist/umd/lucide.min.js"></script>
+</head>
+
+<body class="min-h-screen bg-slate-50 flex items-center justify-center p-4">
+
+  <main class="w-full max-w-5xl bg-white rounded-3xl shadow-xl overflow-hidden grid md:grid-cols-2">
+
+    <!-- Left -->
+    <section class="bg-[#A9162D] text-white p-10 flex flex-col justify-between">
+
+      <a href="../index.html" class="flex items-center gap-3">
+        <div class="bg-[#A9162D] p-3 rounded-xl">
+          <i data-lucide="heart-pulse"></i>
+        </div>
+        <span class="text-2xl font-bold">BLOODLINK</span>
+      </a>
+
+      <div class="my-12">
+        <p class="text-red-300 font-bold">WELCOME BACK</p>
+
+        <h1 class="text-4xl font-bold mt-4 leading-tight">
+          Every drop brings hope.
+        </h1>
+
+        <p class="text-slate-300 mt-5 leading-relaxed">
+          Connect with blood donors and hospitals across Cambodia.
+          Together, we can save lives.
+        </p>
+      </div>
+
+      <p class="text-xs text-slate-400">
+        &copy; 2026 BLOODLINK. All rights reserved.
+      </p>
+
+    </section>
+
+    <!-- Login Form -->
+    <section class="p-8 md:p-12">
+
+      <h2 class="text-3xl font-bold text-[#17243A]">Sign in</h2>
+
+      <p class="text-slate-500 mt-2 mb-8">
+        Welcome back! Please enter your details.
+      </p>
+
+      <form id="loginForm" class="space-y-5">
+
+        <div>
+          <label for="email" class="block text-sm font-semibold mb-2">
+            Email Address
+          </label>
+
+          <input
+            type="email"
+            id="email"
+            required
+            autocomplete="email"
+            placeholder="Enter your email"
+            class="w-full border border-slate-200 rounded-xl p-3.5 outline-none focus:border-[#A9162D]"
+          >
+        </div>
+
+        <div>
+          <div class="flex justify-between mb-2">
+            <label for="password" class="text-sm font-semibold">Password</label>
+            <a href="mailto:support@bloodlink.org?subject=Password%20help"
+              class="text-sm text-[#A9162D]">
+              Forgot password?
+            </a>
+          </div>
+
+          <div class="relative">
+            <input
+              type="password"
+              id="password"
+              required
+              autocomplete="current-password"
+              placeholder="Enter your password"
+              class="w-full border border-slate-200 rounded-xl p-3.5 pr-12 outline-none focus:border-[#A9162D]"
+            >
+
+            <button
+              type="button"
+              id="togglePassword"
+              class="absolute right-4 top-4 text-slate-400"
+              aria-label="Show password">
+              <i data-lucide="eye"></i>
+            </button>
+          </div>
+        </div>
+
+        <label class="flex items-center gap-2 text-sm text-slate-600">
+          <input type="checkbox" id="remember" class="accent-[#A9162D]">
+          Remember me
+        </label>
+
+        <p id="message" class="hidden text-sm" role="alert"></p>
+
+        <button
+          type="submit"
+          id="loginButton"
+          class="w-full bg-[#A9162D] hover:bg-red-800 text-white font-semibold py-3.5 rounded-xl">
+          Sign In
+        </button>
+
+      </form>
+
+      <div class="text-center mt-8">
+        <p class="text-sm text-slate-500">
+          Don't have an account?
+          <a href="register.html" class="text-[#A9162D] font-bold">
+            Sign up as donor or requester
+          </a>
+        </p>
+      </div>
+
+    </section>
+  </main>
+
+  <script src="../assets/js/login.js"></script>
+
+  <script>
+    lucide.createIcons();
+  </script>
+
+</body>
+</html>

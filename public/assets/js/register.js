@@ -10,13 +10,19 @@
   const dateInput = document.getElementById('dob');
   const provinceInput = document.getElementById('province');
   const districtInput = document.getElementById('district');
+  const communeInput = document.getElementById('commune');
   const localToday = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
   dateInput.max = localToday;
   let selectedRole = '';
 
   function mapQuery() {
-    return [document.getElementById('location').value.trim(), districtInput.value, provinceInput.value, 'Cambodia']
+    return [document.getElementById('location').value.trim(), communeInput.value.trim(), districtInput.value, provinceInput.value, 'Cambodia']
       .filter(Boolean).join(', ');
+  }
+
+  function placeKey(places, value) {
+    const normalized = (text) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    return Object.keys(places || {}).find((name) => normalized(name) === normalized(value));
   }
 
   function updateMapPreview() {
@@ -27,16 +33,33 @@
   }
 
   function updateDistricts() {
-    const districts = window.BLOODLINK_DISTRICTS?.[provinceInput.value]?.split('|') || [];
+    const province = placeKey(window.BLOODLINK_COMMUNES, provinceInput.value);
+    const districts = province ? Object.keys(window.BLOODLINK_COMMUNES[province]) : [];
     districtInput.replaceChildren(new Option(districts.length ? 'Choose your district or khan' : 'Choose your province first', ''));
     districts.forEach((district) => districtInput.add(new Option(district, district)));
     districtInput.disabled = districts.length === 0;
     districtInput.value = '';
+    updateCommunes();
     updateMapPreview();
   }
 
+  function updateCommunes() {
+    const province = placeKey(window.BLOODLINK_COMMUNES, provinceInput.value);
+    const districts = province ? window.BLOODLINK_COMMUNES[province] : {};
+    const district = placeKey(districts, districtInput.value);
+    const communes = district ? districts[district] : [];
+    communeInput.replaceChildren(new Option(communes.length ? 'Choose your commune or sangkat' : 'Choose a district first', ''));
+    communes.forEach((commune) => communeInput.add(new Option(commune, commune)));
+    communeInput.disabled = communes.length === 0;
+    communeInput.value = '';
+  }
+
   provinceInput.addEventListener('change', updateDistricts);
-  districtInput.addEventListener('change', updateMapPreview);
+  districtInput.addEventListener('change', () => {
+    updateCommunes();
+    updateMapPreview();
+  });
+  communeInput.addEventListener('change', updateMapPreview);
   document.getElementById('location').addEventListener('change', updateMapPreview);
 
   function showNotice(text, kind = 'error') {
@@ -95,12 +118,20 @@
     const button = event.currentTarget;
     const location = document.getElementById('location');
     const help = document.getElementById('locationHelp');
+    if (window.location.protocol === 'file:') {
+      help.querySelector('span').textContent = 'Chrome blocks device location when this page is opened as a file. Run npm run dev, then open the localhost address shown in the terminal.';
+      return;
+    }
     if (!navigator.geolocation) {
       help.querySelector('span').textContent = 'This browser does not provide location access. Choose your area on the map or enter an address.';
       return;
     }
+    if (!window.isSecureContext) {
+      help.querySelector('span').textContent = 'GPS requires HTTPS or localhost. Open this page on HTTPS or at http://localhost, then allow location access in your browser.';
+      return;
+    }
     button.disabled = true;
-    help.querySelector('span').textContent = 'Waiting for device location permission…';
+    help.querySelector('span').textContent = 'Waiting for permission. Click Allow in the Chrome prompt near the address bar.';
     navigator.geolocation.getCurrentPosition(({ coords }) => {
       location.value = `${coords.latitude.toFixed(5)}, ${coords.longitude.toFixed(5)}`;
       updateMapPreview();
@@ -109,11 +140,11 @@
     }, (error) => {
       help.querySelector('span').textContent = error.code === error.PERMISSION_DENIED
         ? 'Location permission was blocked. Allow location access in your browser settings, or open Google Maps and enter the place address or coordinates here.'
-        : !window.isSecureContext
-          ? 'Your browser only allows GPS on HTTPS or localhost. Open Google Maps and enter the place address or coordinates here.'
-          : 'Could not get your location. Check device location services, or open Google Maps and enter the place address or coordinates here.';
+        : error.code === error.TIMEOUT
+          ? 'Location took too long. Check that device location services are on and try again.'
+          : 'Could not get your location. Check device location services and browser permissions, or enter the address or coordinates here.';
       button.disabled = false;
-    }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 });
+    }, { enableHighAccuracy: false, timeout: 30000, maximumAge: 300000 });
   });
 
   document.getElementById('openMap').addEventListener('click', () => {
@@ -171,7 +202,7 @@
         name: data.name.trim(), email, phone, role: selectedRole,
         dateOfBirth: data.dateOfBirth, gender: data.gender,
         address: data.address.trim(), province: data.province.trim(),
-        district: data.district.trim(), location: data.location.trim(),
+        district: data.district.trim(), commune: data.commune.trim(), location: data.location.trim(),
         ...(selectedRole === 'donor' ? {
           bloodGroup: data.bloodGroup,
           availability: data.availability,
@@ -190,6 +221,7 @@
             bloodGroup: profile.bloodGroup, available: profile.availability === 'available',
             province: profile.shareLocation ? profile.province : '',
             district: profile.shareLocation ? profile.district : '',
+            commune: profile.shareLocation ? profile.commune : '',
             location: profile.shareLocation ? profile.location : '',
           });
           localStorage.setItem('bloodlink.demo-donors', JSON.stringify(directory));
@@ -198,7 +230,7 @@
 
       const session = await apiRequest('/api/login', { email, password: data.password });
       if (selectedRole === 'donor') {
-        const area = [profile.location, profile.district, profile.province].filter(Boolean).join(', ').slice(0, 100);
+        const area = [profile.location, profile.commune, profile.district, profile.province].filter(Boolean).join(', ').slice(0, 100);
         try {
           await apiRequest('/api/profile', {
             bloodGroup: profile.bloodGroup,
