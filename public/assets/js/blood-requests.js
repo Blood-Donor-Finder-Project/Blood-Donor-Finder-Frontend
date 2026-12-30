@@ -27,7 +27,12 @@ const defaultRequests = [
 
 let requests = getScopedRequests().map((request) => ({
   ...request,
-  status: ["Open", "Fulfilled", "Cancelled"].includes(request.status) ? request.status : "Open"
+  id: String(request.id ?? 'Unknown'),
+  bloodType: request.bloodType || 'Unknown',
+  hospital: request.hospital || 'Hospital not specified',
+  urgency: request.urgency || 'Unknown',
+  created: request.created || 'Unknown',
+  status: ['Open', 'Fulfilled', 'Cancelled'].includes(request.status) ? request.status : 'Open'
 }));
 saveScopedRequests(requests);
 
@@ -196,7 +201,9 @@ form.addEventListener("submit", (event) => {
     requestId: request.id
   });
   sessionStorage.setItem("bloodlink_toast", "Request sent");
-  window.location.assign("notifications.html");
+  statusFilter.value = "All";
+  closeModal();
+  renderTable();
 });
 
 document.querySelector("#logout-button").addEventListener("click", () => {

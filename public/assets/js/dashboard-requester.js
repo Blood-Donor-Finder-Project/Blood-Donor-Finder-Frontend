@@ -2,10 +2,11 @@ import { getSession, clearSession, getUnreadConversationCount, getUnreadNotifica
 import { populateLocationSelect } from "./locations.js";
 
 const session = getSession();
-if (!session) {
-  window.location.replace("login.html");
+const loggedInUser = getLoggedInUser();
+if (!session || loggedInUser?.role !== "requester") {
+  clearSession();
+  window.location.replace("/pages/log%20in%20.html?portal=requester");
 } else {
-  const loggedInUser = getLoggedInUser();
   document.querySelector("#profile-name").textContent = loggedInUser?.fullName || session.name || "Sokha Rith";
   const fullNameInput = document.querySelector("#full-name");
   if (fullNameInput) fullNameInput.value = session.name || "Sokha Rith";
@@ -41,7 +42,7 @@ if (profileForm) {
 
 document.querySelector("#logout-button").addEventListener("click", () => {
   clearSession();
-  window.location.assign("login.html");
+  window.location.assign("/pages/log%20in%20.html?portal=requester");
 });
 
 const menuButton = document.querySelector(".menu-button");

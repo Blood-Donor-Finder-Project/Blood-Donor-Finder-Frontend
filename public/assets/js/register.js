@@ -1,4 +1,7 @@
 (() => {
+  // Requester registration is handled locally by the browser store in this Vite-only project.
+  // Donor registration keeps its existing path and must never create a requester session.
+  const storePromise = import('./store.js');
   const picker = document.getElementById('rolePicker');
   const form = document.getElementById('registerForm');
   const message = document.getElementById('registerMessage');
@@ -193,6 +196,38 @@
     const email = data.email.trim().toLowerCase();
     let accountCreated = false;
     try {
+      if (selectedRole === 'requester') {
+        const store = await storePromise;
+        const result = await store.createRequesterUser({
+          fullName: data.name.trim(),
+          email,
+          phone,
+          bloodType: '',
+          city: data.province,
+          password: data.password,
+        });
+        if (result.duplicate) {
+          showNotice('An account with this email already exists. Sign in instead.');
+          button.disabled = false;
+          button.removeAttribute('aria-busy');
+          buttonText.textContent = 'Create requester account';
+          return;
+        }
+
+        store.saveSession(result.user, true);
+        store.updateLoggedInUser({
+          dateOfBirth: data.dateOfBirth,
+          gender: data.gender,
+          address: data.address.trim(),
+          province: data.province,
+          district: data.district,
+          commune: data.commune,
+          location: data.location.trim(),
+        });
+        window.location.assign('/requester/dashboard.html');
+        return;
+      }
+
       await apiRequest('/api/register', {
         name: data.name.trim(), email, phone, password: data.password, role: selectedRole,
       });
@@ -243,7 +278,7 @@
       window.location.assign(session.redirect || (selectedRole === 'donor' ? '/donor/Dashbord.html' : '/requester/Dashbord.html'));
     } catch (error) {
       if (accountCreated) {
-        window.location.assign('log%20in%20.html?registered=1');
+        window.location.assign('/pages/log%20in%20.html?registered=1');
         return;
       }
       showNotice(error.message || 'Could not create your account. Please try again.');

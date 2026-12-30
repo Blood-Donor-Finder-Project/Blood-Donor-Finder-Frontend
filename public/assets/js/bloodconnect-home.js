@@ -71,7 +71,7 @@
   document.getElementById('campaignGrid').innerHTML = campaigns.map((campaign) =>
     '<article class="benefit-card"><span class="icon-box"><i data-lucide="' + campaign.icon + '"></i></span><h3>'
     + escapeHtml(campaign.title) + '</h3><p>' + escapeHtml(campaign.detail) + '</p><p>' + escapeHtml(campaign.text)
-    + '</p><a class="text-link" href="pages/register.html">Join the community</a></article>').join('');
+    + '</p><a class="text-link" href="/pages/register.html">Join the community</a></article>').join('');
   function renderEmergencyList() {
     document.getElementById('emergencyList').innerHTML = requests.filter((request) => request.priority === 'Urgent').map((request) =>
       '<div class="emergency-item"><span><strong>' + escapeHtml(request.blood) + ' ' + escapeHtml(localize('blood requested')) + '</strong><small>'

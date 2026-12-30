@@ -1,4 +1,5 @@
 (() => {
+  const storePromise = import('./store.js');
   const form = document.getElementById('loginForm') || document.getElementById('login-form');
   if (!form) return;
 
@@ -49,19 +50,18 @@
     if (buttonText) buttonText.textContent = 'Signing in…';
     else button.textContent = 'Signing in…';
     try {
-      const response = await fetch('/api/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: email.value.trim(), password: password.value, remember: Boolean(remember?.checked) }),
-      });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error || 'Could not sign in.');
-      if (portal && ['donor', 'requester'].includes(portal) && result.user?.role !== portal) {
-        await fetch('/api/logout', { method: 'POST' });
+      const store = await storePromise;
+      const normalizedEmail = email.value.trim().toLowerCase();
+      const user = store.getUsers().find((candidate) => String(candidate.email || '').toLowerCase() === normalizedEmail);
+      if (!user || !user.salt || !user.passwordHash || await store.hashPassword(password.value, user.salt) !== user.passwordHash) {
+        throw new Error('Email or password is incorrect.');
+      }
+      if (!['requester', 'donor'].includes(user.role)) throw new Error('This account role is not supported.');
+      if (portal && ['donor', 'requester'].includes(portal) && user.role !== portal) {
         throw new Error(`This sign-in is for ${portal} accounts. Please use a matching account.`);
       }
-      if (!result.redirect) throw new Error('Your account signed in, but no dashboard was returned.');
-      window.location.assign(result.redirect);
+      store.saveSession(user, Boolean(remember?.checked));
+      window.location.assign(user.role === 'requester' ? '/requester/dashboard.html' : '/donor/dashborddoner.html');
     } catch (error) {
       showMessage(error.message || 'Could not reach the sign-in service. Start the app with npm run dev.');
       button.disabled = false;

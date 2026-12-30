@@ -44,5 +44,5 @@ logoutButton?.addEventListener("click", (event) => {
   event.stopImmediatePropagation();
   localStorage.removeItem("bloodlink_session");
   sessionStorage.removeItem("bloodlink_session");
-  window.location.assign("login.html");
+  window.location.assign("/pages/log%20in%20.html?portal=requester");
 }, true);
