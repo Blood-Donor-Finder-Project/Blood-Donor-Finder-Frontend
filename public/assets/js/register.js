@@ -11,6 +11,7 @@
   const provinceInput = document.getElementById('province');
   const districtInput = document.getElementById('district');
   const communeInput = document.getElementById('commune');
+  document.getElementById('privacyNote').innerHTML = '<strong>Privacy:</strong> Demo mode keeps profile details in this browser. Passwords are not saved or sent to a server.';
   const localToday = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
   dateInput.max = localToday;
   let selectedRole = '';
@@ -153,17 +154,6 @@
     document.getElementById('locationHelp').querySelector('span').textContent = 'Google Maps opened. Choose your place and enter its address or coordinates above.';
   });
 
-  async function apiRequest(path, body, method = 'POST') {
-    const response = await fetch(path, {
-      method,
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-    });
-    const result = await response.json();
-    if (!response.ok) throw new Error(result.error || 'The service could not complete your request.');
-    return result;
-  }
-
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
     if (!selectedRole) return showNotice('Choose a role to continue.');
@@ -188,65 +178,42 @@
 
     button.disabled = true;
     button.setAttribute('aria-busy', 'true');
-    buttonText.textContent = 'Creating account...';
-    showNotice('Creating your account securely...', 'success');
+    buttonText.textContent = 'Saving demo profile...';
+    showNotice('Saving your demo profile in this browser...', 'success');
     const email = data.email.trim().toLowerCase();
-    let accountCreated = false;
+    const profile = {
+      name: data.name.trim(), email, phone, role: selectedRole,
+      dateOfBirth: data.dateOfBirth, gender: data.gender,
+      address: data.address.trim(), province: data.province.trim(),
+      district: data.district.trim(), commune: data.commune.trim(), location: data.location.trim(),
+      ...(selectedRole === 'donor' ? {
+        bloodGroup: data.bloodGroup,
+        availability: data.availability,
+        contactConsent: Boolean(data.contactConsent),
+        shareLocation: Boolean(data.shareLocation),
+      } : {}),
+    };
     try {
-      await apiRequest('/api/register', {
-        name: data.name.trim(), email, phone, password: data.password, role: selectedRole,
-      });
-      accountCreated = true;
-
-      const profile = {
-        name: data.name.trim(), email, phone, role: selectedRole,
-        dateOfBirth: data.dateOfBirth, gender: data.gender,
-        address: data.address.trim(), province: data.province.trim(),
-        district: data.district.trim(), commune: data.commune.trim(), location: data.location.trim(),
-        ...(selectedRole === 'donor' ? {
-          bloodGroup: data.bloodGroup,
-          availability: data.availability,
-          contactConsent: Boolean(data.contactConsent),
-          shareLocation: Boolean(data.shareLocation),
-        } : {}),
-      };
-      // Only demonstration profile data is stored. The password is never persisted.
-      try { localStorage.setItem(`bloodlink.demo-profile.${selectedRole}`, JSON.stringify(profile)); } catch (_) { /* Browser storage can be disabled. */ }
+      localStorage.setItem(`bloodlink.demo-profile.${selectedRole}`, JSON.stringify(profile));
       if (selectedRole === 'donor' && profile.contactConsent) {
-        try {
-          const saved = JSON.parse(localStorage.getItem('bloodlink.demo-donors') || '[]');
-          const directory = Array.isArray(saved) ? saved.filter((item) => item.email !== profile.email) : [];
-          directory.push({
-            name: profile.name, email: profile.email, phone: profile.phone,
-            bloodGroup: profile.bloodGroup, available: profile.availability === 'available',
-            province: profile.shareLocation ? profile.province : '',
-            district: profile.shareLocation ? profile.district : '',
-            commune: profile.shareLocation ? profile.commune : '',
-            location: profile.shareLocation ? profile.location : '',
-          });
-          localStorage.setItem('bloodlink.demo-donors', JSON.stringify(directory));
-        } catch (_) { /* Local directory is only a browser demo. */ }
+        const saved = JSON.parse(localStorage.getItem('bloodlink.demo-donors') || '[]');
+        const directory = Array.isArray(saved) ? saved.filter((item) => item.email !== profile.email) : [];
+        directory.push({
+          name: profile.name, email: profile.email, phone: profile.phone,
+          bloodGroup: profile.bloodGroup, available: profile.availability === 'available',
+          province: profile.shareLocation ? profile.province : '',
+          district: profile.shareLocation ? profile.district : '',
+          commune: profile.shareLocation ? profile.commune : '',
+          location: profile.shareLocation ? profile.location : '',
+        });
+        localStorage.setItem('bloodlink.demo-donors', JSON.stringify(directory));
       }
-
-      const session = await apiRequest('/api/login', { email, password: data.password });
-      if (selectedRole === 'donor') {
-        const area = [profile.location, profile.commune, profile.district, profile.province].filter(Boolean).join(', ').slice(0, 100);
-        try {
-          await apiRequest('/api/profile', {
-            bloodGroup: profile.bloodGroup,
-            location: area,
-            available: profile.availability === 'available',
-            shareLocation: profile.shareLocation,
-          }, 'PATCH');
-        } catch (_) { /* Dashboard can fall back to the saved demo profile. */ }
-      }
-      window.location.assign(session.redirect || (selectedRole === 'donor' ? '/donor/Dashbord.html' : '/requester/Dashbord.html'));
-    } catch (error) {
-      if (accountCreated) {
-        window.location.assign('log%20in%20.html?registered=1');
-        return;
-      }
-      showNotice(error.message || 'Could not create your account. Please try again.');
+      showNotice('Demo profile saved in this browser. No server account was created.', 'success');
+      buttonText.textContent = selectedRole === 'donor' ? 'Demo donor profile saved' : 'Demo requester profile saved';
+      button.disabled = false;
+      button.removeAttribute('aria-busy');
+    } catch (_) {
+      showNotice('This browser blocked local storage, so the demo profile could not be saved. Check your browser storage settings and try again.');
       button.disabled = false;
       button.removeAttribute('aria-busy');
       buttonText.textContent = selectedRole === 'donor' ? 'Create donor account' : 'Create requester account';
