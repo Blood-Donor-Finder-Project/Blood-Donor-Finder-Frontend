@@ -35,7 +35,7 @@ BloodLink is a web app that helps people who need blood find donors in Cambodia.
 ```bash
 git clone https://github.com/Blood-Donor-Finder-Project/Blood-Donor-Finder-Frontend.git
 cd Blood-Donor-Finder-Frontend
-git checkout devolopment
+git checkout development
 npm install
 npm run dev
 ```
