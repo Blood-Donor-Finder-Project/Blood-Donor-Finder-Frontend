@@ -2,24 +2,25 @@ import {
   getSession,
   clearSession,
   getLoggedInUser,
-  updateLoggedInUser,
-  getUsers,
   getUnreadConversationCount,
   getUnreadNotificationCount,
-  getScopedRequests
+  apiRequest
 } from "./store.js";
-
 const session = getSession();
 if (!session) window.location.replace("login.html");
 
+let bloodRequests = [];
+
 let user = getLoggedInUser();
+
 if (!user) {
   user = {
-    fullName: "Sokha Rith",
-    email: "sokha.rith@example.com",
+    fullName: "",
+    email: "",
     phone: "",
-    bloodType: "O+",
-    city: "Phnom Penh",
+    bloodType: "",
+    city: "",
+    district: "",
     dateOfBirth: "",
     gender: "",
     address: "",
@@ -27,10 +28,46 @@ if (!user) {
     emergencyContactName: "",
     emergencyContactPhone: "",
     photo: "",
-    memberSince: "2026-01-01T00:00:00.000Z",
-    lastUpdated: new Date().toISOString()
+    memberSince: "",
+    lastUpdated: ""
   };
 }
+
+async function loadProfile() {
+  try {
+    const result = await apiRequest("/api/auth/profile");
+    const requestsResult = await apiRequest("/api/blood-requests/my-requests");
+    bloodRequests = requestsResult.requests || [];
+    const backendUser = result.user;
+    const profile = backendUser.profile || {};
+
+    user = {
+      ...user,
+      id: backendUser.id,
+      fullName: backendUser.full_name || "",
+      email: backendUser.email || "",
+      phone: profile.phone || "",
+      bloodType: profile.blood_group || "",
+      city: profile.province || "",
+      district: profile.district || "",
+      address: profile.address || "",
+      dateOfBirth: profile.date_of_birth || "",
+      gender: profile.gender || "",
+      photo: backendUser.profile_photo_url || "",
+      memberSince: backendUser.created_at || "",
+      lastUpdated: new Date().toISOString()
+    };
+
+    renderSummary();
+    renderCards();
+    updateNotificationBadges();
+
+  } catch (error) {
+    console.error("Load profile error:", error);
+    showToast(error.message || "Unable to load your profile.", "error");
+  }
+}
+
 
 const provinces = [
   "Banteay Meanchey", "Battambang", "Kampong Cham", "Kampong Chhnang", "Kampong Speu",
@@ -43,6 +80,7 @@ const provinces = [
 let editingCard = null;
 let unsavedChanges = false;
 let pendingPhoto = null;
+let pendingPhotoFile = null;
 let toastTimer = null;
 
 const escapeText = (value) => {
@@ -51,7 +89,7 @@ const escapeText = (value) => {
   return span.innerHTML;
 };
 const escapeAttribute = (value) => escapeText(value).replace(/"/g, "&quot;");
-const initials = (name) => String(name || "Sokha Rith").trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
+const initials = (name) => String(name || "U").trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
 
 function formatDate(value) {
   if (!value) return "";
@@ -97,7 +135,7 @@ function showToast(message, type = "success") {
 }
 
 function setTopBarIdentity() {
-  const name = user.fullName || "Sokha Rith";
+  const name = user.fullName || "Requester";
   document.querySelector("#profile-name").textContent = name;
   const topAvatar = document.querySelector("#top-avatar");
   topAvatar.textContent = "";
@@ -120,7 +158,7 @@ function completenessItems() {
 }
 
 function renderSummary() {
-  document.querySelector("#summary-name").textContent = user.fullName || "Sokha Rith";
+ document.querySelector("#summary-name").textContent = user.fullName || "Requester";
   document.querySelector("#summary-role").textContent = `Requester • ${user.city || "Location not set"}`;
 
   const verification = document.querySelector("#email-verification");
@@ -139,11 +177,20 @@ function renderSummary() {
   if (!user.photo) summaryAvatar.textContent = initials(user.fullName);
   removeButton.hidden = !user.photo;
 
-  const requests = getScopedRequests();
-  document.querySelector("#stat-made").textContent = String(requests.length);
-  document.querySelector("#stat-open").textContent = String(requests.filter((request) => request.status === "Open").length);
-  document.querySelector("#stat-fulfilled").textContent = String(requests.filter((request) => request.status === "Fulfilled").length);
+  document.querySelector("#stat-made").textContent =
+    String(bloodRequests.length);
 
+  document.querySelector("#stat-open").textContent =
+    String(
+      bloodRequests.filter((request) =>
+        ["pending", "approved"].includes(request.status)
+      ).length
+    );
+
+  document.querySelector("#stat-fulfilled").textContent =
+    String(
+      bloodRequests.filter((request) => request.status === "fulfilled").length
+    );
   const items = completenessItems();
   const percent = Math.round(items.filter((item) => item.done).length / items.length * 100);
   document.querySelector("#completeness-percent").textContent = `${percent}%`;
@@ -216,7 +263,7 @@ function renderCards() {
         <form class="card-edit-form" data-form="personal" novalidate>
           ${inputField({ id: "edit-full-name", label: "Full name", value: user.fullName })}
           ${inputField({ id: "edit-date-of-birth", label: "Date of birth", value: user.dateOfBirth, type: "date", iconName: "calendar" })}
-          <div class="profile-edit-field"><label for="edit-gender">Gender</label><div class="profile-input-wrap">${icon("person")}<select id="edit-gender" name="edit-gender"><option value="">Select gender</option>${["Female","Male","Other","Prefer not to say"].map((gender) => `<option${user.gender === gender ? " selected" : ""}>${gender}</option>`).join("")}</select></div><p class="profile-error" aria-live="polite"></p></div>
+          <div class="profile-edit-field"><label for="edit-gender">Gender</label><div class="profile-input-wrap">${icon("person")}<select id="edit-gender" name="edit-gender"><option value="">Select gender</option>${["Female", "Male", "Other", "Prefer not to say"].map((gender) => `<option${user.gender === gender ? " selected" : ""}>${gender}</option>`).join("")}</select></div><p class="profile-error" aria-live="polite"></p></div>
           ${actions("personal")}
         </form>` : `
         ${fieldRow("Full name", user.fullName, "person", "personal", "edit-full-name")}
@@ -308,11 +355,10 @@ function validateField(input) {
   }
   if (id === "edit-email") {
     const email = input.value.trim();
-    let message = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? "" : "Enter a valid email address.";
-    if (!message) {
-      const duplicate = getUsers().some((account) => account.id !== user.id && String(account.email).toLowerCase() === email.toLowerCase());
-      if (duplicate) message = "This email is used by another account.";
-    }
+    const message = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+      ? ""
+      : "Enter a valid email address.";
+
     setError(id, message);
     return !message;
   }
@@ -348,11 +394,14 @@ function validateField(input) {
 async function saveCard(cardName) {
   const form = document.querySelector(`[data-form="${cardName}"]`);
   const button = form.querySelector(`[data-save="${cardName}"]`);
+
   const inputs = Array.from(form.querySelectorAll("input, select"));
   let valid = true;
+
   inputs.forEach((input) => {
     if (input.id && !validateField(input)) valid = false;
   });
+
   if (!valid) {
     form.querySelector(".profile-input-invalid")?.focus();
     showToast("Please correct the highlighted fields.", "error");
@@ -360,35 +409,71 @@ async function saveCard(cardName) {
   }
 
   let patch = {};
+
   if (cardName === "personal") {
-    patch = { fullName: document.querySelector("#edit-full-name").value.trim(), dateOfBirth: document.querySelector("#edit-date-of-birth").value, gender: document.querySelector("#edit-gender").value };
+    patch = {
+      full_name: document.querySelector("#edit-full-name").value.trim(),
+      date_of_birth: document.querySelector("#edit-date-of-birth").value || null,
+      gender: document.querySelector("#edit-gender").value || null
+    };
   } else if (cardName === "contact") {
     patch = {
       email: document.querySelector("#edit-email").value.trim(),
-      phone: normalizePhoneValue(document.querySelector("#edit-phone").value),
-      address: document.querySelector("#edit-address").value.trim(),
-      city: document.querySelector("#edit-city").value
+      phone: normalizePhoneValue(
+        document.querySelector("#edit-phone").value
+      ),
+      address: document.querySelector("#edit-address").value.trim() || null,
+      province: document.querySelector("#edit-city").value
     };
   }
 
   const original = button.innerHTML;
+
   button.disabled = true;
-  button.innerHTML = '<span class="button-spinner" aria-hidden="true"></span> Saving';
-  await new Promise((resolve) => setTimeout(resolve, 260));
-  const updated = updateLoggedInUser(patch);
-  if (!updated) {
+  button.innerHTML =
+    '<span class="button-spinner" aria-hidden="true"></span> Saving';
+
+  try {
+    // Send profile changes to the backend.
+    await apiRequest("/api/auth/profile", {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(patch)
+    });
+
+    // Retrieve the latest saved profile from the backend.
+    const result = await apiRequest("/api/auth/profile");
+
+    user = {
+      ...result.user,
+      fullName: result.user.full_name,
+      dateOfBirth: result.user.profile?.date_of_birth || "",
+      gender: result.user.profile?.gender || "",
+      phone: result.user.profile?.phone || "",
+      address: result.user.profile?.address || "",
+      city: result.user.profile?.province || "",
+      bloodType: result.user.profile?.blood_group || "",
+      photo: result.user.profile_photo_url || ""
+    };
+
+    editingCard = null;
+    unsavedChanges = false;
+
+    renderSummary();
+    renderCards();
+    updateNotificationBadges();
+
+    showToast("Profile updated successfully");
+
+  } catch (error) {
+    console.error("Profile update error:", error);
+    showToast(error.message || "Unable to update profile.", "error");
+
     button.disabled = false;
     button.innerHTML = original;
-    showToast("Something went wrong. Please try again.", "error");
-    return;
   }
-  user = getLoggedInUser() || updated;
-  editingCard = null;
-  unsavedChanges = false;
-  renderSummary();
-  renderCards();
-  updateNotificationBadges();
-  showToast("Profile updated");
 }
 
 function updateNotificationBadges() {
@@ -456,6 +541,7 @@ function validateAndLoadPhoto(file) {
     savePhotoButton.disabled = true;
     return;
   }
+  pendingPhotoFile = file;
   const reader = new FileReader();
   reader.onload = () => {
     pendingPhoto = reader.result;
@@ -488,47 +574,69 @@ photoDrop.addEventListener("drop", (event) => {
 photoModal.querySelectorAll("[data-close-modal]").forEach((button) => button.addEventListener("click", () => closeModal(photoModal)));
 
 savePhotoButton.addEventListener("click", async () => {
-  if (!pendingPhoto) return;
+  if (!pendingPhotoFile) return;
+
   const original = savePhotoButton.innerHTML;
+
   savePhotoButton.disabled = true;
-  savePhotoButton.innerHTML = '<span class="button-spinner" aria-hidden="true"></span> Saving';
-  await new Promise((resolve) => setTimeout(resolve, 260));
-  const updated = updateLoggedInUser({ photo: pendingPhoto });
-  if (!updated) {
+  savePhotoButton.innerHTML =
+    '<span class="button-spinner" aria-hidden="true"></span> Saving';
+
+  try {
+    const formData = new FormData();
+    formData.append("photo", pendingPhotoFile);
+
+    const result = await apiRequest("/api/auth/profile/photo", {
+      method: "POST",
+      body: formData
+    });
+
+    user.photo = result.profile_photo_url || "";
+
+    pendingPhoto = null;
+    pendingPhotoFile = null;
+
+    closeModal(photoModal);
+    renderSummary();
+    renderCards();
+
+    showToast("Profile photo updated successfully");
+  } catch (error) {
+    console.error("Upload profile photo error:", error);
+    showToast(error.message || "Unable to save your photo.", "error");
+  } finally {
     savePhotoButton.disabled = false;
     savePhotoButton.innerHTML = original;
-    showToast("Unable to save your photo.", "error");
-    return;
   }
-  user = getLoggedInUser() || updated;
-  closeModal(photoModal);
-  renderSummary();
-  renderCards();
-  showToast("Profile updated");
 });
-
 document.querySelector("#remove-photo").addEventListener("click", () => openModal(removeModal));
-removeModal.querySelectorAll("[data-close-remove]").forEach((button) => button.addEventListener("click", () => closeModal(removeModal)));
 document.querySelector("#confirm-remove").addEventListener("click", async () => {
   const button = document.querySelector("#confirm-remove");
-  button.disabled = true;
-  button.innerHTML = '<span class="button-spinner" aria-hidden="true"></span> Removing';
-  await new Promise((resolve) => setTimeout(resolve, 220));
-  const updated = updateLoggedInUser({ photo: "" });
-  button.disabled = false;
-  button.textContent = "Remove photo";
-  if (!updated) {
-    closeModal(removeModal);
-    showToast("Unable to remove your photo.", "error");
-    return;
-  }
-  user = getLoggedInUser() || updated;
-  closeModal(removeModal);
-  renderSummary();
-  renderCards();
-  showToast("Photo removed");
-});
 
+  button.disabled = true;
+  button.innerHTML =
+    '<span class="button-spinner" aria-hidden="true"></span> Removing';
+
+  try {
+    await apiRequest("/api/auth/profile/photo", {
+      method: "DELETE"
+    });
+
+    user.photo = "";
+
+    closeModal(removeModal);
+    renderSummary();
+    renderCards();
+
+    showToast("Profile photo removed successfully");
+  } catch (error) {
+    console.error("Remove profile photo error:", error);
+    showToast(error.message || "Unable to remove your photo.", "error");
+  } finally {
+    button.disabled = false;
+    button.textContent = "Remove photo";
+  }
+});
 
 const profileMenuButton = document.querySelector("#profile-menu-button");
 const profileMenu = document.querySelector("#profile-menu");
@@ -570,9 +678,7 @@ window.addEventListener("beforeunload", (event) => {
   event.returnValue = "";
 });
 
-renderSummary();
-renderCards();
-updateNotificationBadges();
+loadProfile();
 
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape") {

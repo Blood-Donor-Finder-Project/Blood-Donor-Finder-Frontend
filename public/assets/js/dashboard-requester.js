@@ -1,16 +1,16 @@
-import { getSession, clearSession, getUnreadConversationCount, getUnreadNotificationCount, getLoggedInUser } from "./store.js";
+﻿import { getSession, getUnreadConversationCount, getUnreadNotificationCount, getLoggedInUser, apiRequest } from "./store.js";
 import { populateLocationSelect } from "./locations.js";
 
 const session = getSession();
 if (!session) {
-  window.location.replace("login.html");
+  window.location.replace("/pages/log%20in%20.html");
 } else {
   const loggedInUser = getLoggedInUser();
-  document.querySelector("#profile-name").textContent = loggedInUser?.fullName || session.name || "Sokha Rith";
+  document.querySelector("#profile-name").textContent = loggedInUser?.fullName || session.name || "User";
   const fullNameInput = document.querySelector("#full-name");
-  if (fullNameInput) fullNameInput.value = session.name || "Sokha Rith";
+  if (fullNameInput) fullNameInput.value = session.name || "User";
   const avatar = document.querySelector(".avatar");
-  const initials = String(loggedInUser?.fullName || session.name || "Sokha Rith")
+  const initials = String(loggedInUser?.fullName || session.name || "User")
     .trim()
     .split(/\s+/)
     .slice(0, 2)
@@ -26,6 +26,45 @@ if (!session) {
   }
 }
 
+
+// Load the latest requester profile from the backend.
+if (session) {
+  apiRequest("/api/auth/profile")
+    .then((result) => {
+      const user = result.user;
+      if (!user) return;
+
+      const fullName = user.full_name || "User";
+      const profileName = document.querySelector("#profile-name");
+      const avatar = document.querySelector(".avatar");
+
+      if (profileName) {
+        profileName.textContent = fullName;
+      }
+
+      if (avatar) {
+        const initials = fullName
+          .trim()
+          .split(/\s+/)
+          .slice(0, 2)
+          .map((part) => part[0])
+          .join("")
+          .toUpperCase();
+
+        avatar.textContent = initials;
+
+        if (user.profile_photo_url) {
+          avatar.textContent = "";
+          avatar.style.backgroundImage = `url("${user.profile_photo_url}")`;
+          avatar.style.backgroundSize = "cover";
+          avatar.style.backgroundPosition = "center";
+        }
+      }
+    })
+    .catch((error) => {
+      console.error("Could not load requester profile:", error);
+    });
+}
 const profileForm = document.querySelector("#profile-form");
 if (profileForm) {
   profileForm.addEventListener("submit", (event) => {
@@ -38,11 +77,6 @@ if (profileForm) {
     }
   });
 }
-
-document.querySelector("#logout-button").addEventListener("click", () => {
-  clearSession();
-  window.location.assign("login.html");
-});
 
 const menuButton = document.querySelector(".menu-button");
 const sidebar = document.querySelector(".sidebar");
@@ -100,7 +134,7 @@ function filterDonors() {
     const name = card.querySelector("h3")?.textContent.trim().toLowerCase() || "";
     const blood = card.querySelector(".blood-badge")?.textContent.trim() || "";
     const locationText = card.querySelector(".donor-location")?.textContent || "";
-    const location = locationText.split("•")[0].trim();
+    const location = locationText.split("â€¢")[0].trim();
     const matchesName = !nameQuery || name.includes(nameQuery);
     const matchesBlood = bloodQuery === "All blood types" || blood === bloodQuery;
     const matchesLocation = locationQuery === "All locations" || location === locationQuery;
@@ -128,7 +162,7 @@ document.querySelectorAll(".donor-card").forEach((card) => {
     const name = card.querySelector("h3")?.textContent.trim() || "Blood Donor";
     const slug = card.dataset.donorId || name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
     const bloodType = card.querySelector(".blood-badge")?.textContent.trim() || "";
-    const location = card.querySelector(".donor-location")?.textContent.split("•")[0].trim() || "";
+    const location = card.querySelector(".donor-location")?.textContent.split("â€¢")[0].trim() || "";
     const params = new URLSearchParams({
       donor: slug,
       name,
@@ -138,3 +172,7 @@ document.querySelectorAll(".donor-card").forEach((card) => {
     window.location.assign(`messages.html?${params.toString()}`);
   });
 });
+
+
+
+

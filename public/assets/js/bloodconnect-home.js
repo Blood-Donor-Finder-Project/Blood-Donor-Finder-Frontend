@@ -1,11 +1,7 @@
 (() => {
   let currentLanguage = 'en';
   const groups = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
-  const requests = [
-    { blood: 'O+', place: 'Central City Hospital', location: 'Phnom Penh', units: 2, when: 'Today', priority: 'Urgent' },
-    { blood: 'A-', place: 'Riverside Medical Center', location: 'Kandal', units: 1, when: 'Tomorrow', priority: 'Urgent' },
-    { blood: 'B+', place: 'Community General Hospital', location: 'Phnom Penh', units: 3, when: 'Dec 28', priority: 'Routine' },
-  ];
+  let requests = [];
   const banks = [
     { name: 'Central Blood Center', area: 'Phnom Penh', stock: 'O+, A+, B+', level: 'Example status: available' },
     { name: 'Riverside Blood Bank', area: 'Kandal', stock: 'A−, AB+, O−', level: 'Example status: limited' },
@@ -45,7 +41,7 @@
       return '<article class="request-card"><div class="request-card-top"><span class="blood-badge">' + escapeHtml(request.blood)
         + '</span><span class="urgency">' + escapeHtml(localize(request.priority)) + '</span></div><h4>' + escapeHtml(localize(request.place))
         + '</h4><p>' + escapeHtml(localize(request.location)) + ' · ' + escapeHtml(request.units) + ' ' + unitLabel
-        + '</p><p>' + escapeHtml(localize('Needed:')) + ' ' + escapeHtml(localize(request.when)) + '</p></article>';
+        + '</p><p>' + escapeHtml(localize('Requested:')) + ' ' + escapeHtml(localize(request.when)) + '</p></article>';
     }).join('');
     document.getElementById('reqEmpty').hidden = filtered.length > 0;
   }
@@ -73,12 +69,47 @@
     + escapeHtml(campaign.title) + '</h3><p>' + escapeHtml(campaign.detail) + '</p><p>' + escapeHtml(campaign.text)
     + '</p><a class="text-link" href="pages/register.html">Join the community</a></article>').join('');
   function renderEmergencyList() {
-    document.getElementById('emergencyList').innerHTML = requests.filter((request) => request.priority === 'Urgent').map((request) =>
+    document.getElementById('emergencyList').innerHTML = requests.filter((request) => ['Emergency', 'Urgent'].includes(request.priority)).map((request) =>
       '<div class="emergency-item"><span><strong>' + escapeHtml(request.blood) + ' ' + escapeHtml(localize('blood requested')) + '</strong><small>'
       + escapeHtml(localize(request.place)) + ' · ' + escapeHtml(localize(request.location)) + '</small></span><span class="urgency">'
       + escapeHtml(localize(request.when)) + '</span></div>').join('');
   }
-  renderEmergencyList();
+  async function loadPublicRequests() {
+    try {
+      const response = await fetch('/api/blood-requests/public');
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || 'Failed to load blood requests');
+      }
+
+      requests = (data.requests || []).map((request) => ({
+        blood: request.blood_group,
+        place: request.hospital_name,
+        location: [
+          request.hospital_district,
+          request.hospital_province
+        ].filter(Boolean).join(', '),
+        units: request.quantity,
+        when: new Date(request.created_at).toLocaleDateString(),
+        priority: request.urgency === 'emergency'
+          ? 'Emergency'
+          : request.urgency === 'urgent'
+            ? 'Urgent'
+            : 'Routine'
+      }));
+
+      renderRequests();
+      renderEmergencyList();
+
+    } catch (error) {
+      console.error('Load public blood requests error:', error);
+      requests = [];
+      renderRequests();
+      renderEmergencyList();
+    }
+  }
+  loadPublicRequests();
 
   const menu = document.getElementById('mobileMenu');
   const menuButton = document.getElementById('menuBtn');
@@ -170,7 +201,7 @@
     'Share your details': 'ផ្តល់ព័ត៌មានរបស់អ្នក', 'Keep contact and request information current.': 'រក្សាព័ត៌មានទំនាក់ទំនង និងសំណើឱ្យទាន់សម័យ។',
     'Coordinate locally': 'សម្របសម្រួលក្នុងតំបន់', 'Contact the hospital directly to check availability.': 'ទាក់ទងមន្ទីរពេទ្យដោយផ្ទាល់ ដើម្បីពិនិត្យភាពអាចរកបាន។',
     'Confirm with care teams': 'បញ្ជាក់ជាមួយក្រុមសុខាភិបាល', 'Verify eligibility, supply, and appointments directly.': 'បញ្ជាក់លក្ខខណ្ឌ ស្តុកឈាម និងពេលណាត់ដោយផ្ទាល់។',
-    'blood requested': 'ត្រូវការឈាម', 'requests': 'សំណើ', 'Needed:': 'ត្រូវការនៅ៖', 'Today': 'ថ្ងៃនេះ', 'Tomorrow': 'ថ្ងៃស្អែក',
+    'blood requested': 'ត្រូវការឈាម', 'requests': 'សំណើ', 'Requested:': 'បានស្នើសុំនៅ៖', 'Today': 'ថ្ងៃនេះ', 'Tomorrow': 'ថ្ងៃស្អែក',
     'Urgent': 'បន្ទាន់', 'Routine': 'ធម្មតា', 'Dec 28': '២៨ ធ្នូ', 'e.g. Phnom Penh': 'ឧ. ភ្នំពេញ', 'Open navigation': 'បើកម៉ឺនុយ', 'Close navigation': 'បិទម៉ឺនុយ',
     'Example status: available': 'ស្ថានភាពគំរូ៖ មាន', 'Example status: limited': 'ស្ថានភាពគំរូ៖ មានកំណត់',
     'Sample event · Phnom Penh': 'កម្មវិធីគំរូ · ភ្នំពេញ', 'Sample event · Kandal': 'កម្មវិធីគំរូ · កណ្ដាល', 'Sample event · Takeo': 'កម្មវិធីគំរូ · តាកែវ',
