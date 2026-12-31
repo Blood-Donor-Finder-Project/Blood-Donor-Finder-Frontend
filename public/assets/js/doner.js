@@ -1,40 +1,25 @@
-﻿(() => {
+﻿import { apiRequest, clearSession } from './store.js';
+
+(() => {
   'use strict';
 
-  const storageKey = 'bloodlink.donor-dashboard';
-  const defaults = {
-    name: 'Hon Vinea',
-    email: 'vinea@example.com',
+  const emptyDonor = {
+    name: '',
+    email: '',
     phone: '',
-    bloodGroup: 'O+',
+    bloodGroup: '',
     province: '',
     district: '',
     address: '',
-    available: true,
+    available: null,
     donations: 0,
     livesHelped: 0,
     photo: ''
   };
   const $ = (id) => document.getElementById(id);
-  const readDonor = () => {
-    try {
-      const saved = JSON.parse(localStorage.getItem(storageKey) || '{}');
-      return { ...defaults, ...(saved && typeof saved === 'object' ? saved : {}) };
-    } catch {
-      return { ...defaults };
-    }
-  };
-  let donor = readDonor();
+  let donor = { ...emptyDonor };
+  let profileLoaded = false;
   const requests = [];
-
-  function saveDonor() {
-    try {
-      localStorage.setItem(storageKey, JSON.stringify(donor));
-      return true;
-    } catch {
-      return false;
-    }
-  }
 
   function setMessage(message, error = false) {
     const node = $('profileMessage');
@@ -63,23 +48,25 @@
       if (hasPhoto) image.src = donor.photo;
       else image.removeAttribute('src');
     });
-    if (summaryFallback) summaryFallback.hidden = hasPhoto;
+    if (summaryFallback) summaryFallback.classList.toggle('hidden', hasPhoto);
     if ($('headerInitial')) $('headerInitial').hidden = hasPhoto;
     if ($('profileInitial')) {
       $('profileInitial').hidden = hasPhoto;
       $('profileInitial').textContent = (donor.name.trim().charAt(0) || 'D').toUpperCase();
     }
     if (removeButton) removeButton.hidden = !hasPhoto;
-    if (hasPhoto) setPhotoMessage('Photo saved on this device.');
+    if (hasPhoto) setPhotoMessage('Profile photo loaded from your account.');
   }
 
   function renderAvailability() {
-    const status = donor.available ? 'Available' : 'Unavailable';
-    $('availabilityToggle').checked = donor.available;
+    const hasAvailability = typeof donor.available === 'boolean';
+    const status = hasAvailability ? (donor.available ? 'Available' : 'Unavailable') : 'Not set';
+    $('availabilityToggle').checked = donor.available === true;
+    $('availabilityToggle').disabled = true;
     $('availabilityLabel').textContent = status;
     const card = $('statusCard');
     card.textContent = status;
-    card.className = donor.available
+    card.className = donor.available === true
       ? 'text-xl font-bold mt-4 text-green-600'
       : 'text-xl font-bold mt-4 text-slate-500';
   }
@@ -121,7 +108,7 @@
     $('summaryName').textContent = donor.name;
     $('summaryEmail').textContent = donor.email;
     $('summaryLocation').textContent = [donor.district, donor.province].filter(Boolean).join(', ') || 'Location not set';
-    $('summaryBlood').textContent = donor.bloodGroup;
+    $('summaryBlood').textContent = donor.bloodGroup || '—';
     $('headerInitial').textContent = (donor.name.trim().charAt(0) || 'D').toUpperCase();
     $('profileInitial').textContent = (donor.name.trim().charAt(0) || 'D').toUpperCase();
     $('totalDonations').textContent = String(Number(donor.donations) || 0);
@@ -134,6 +121,50 @@
     $('addressInput').value = donor.address;
     renderAvailability();
     renderPhoto();
+  }
+
+  function mapBackendDonor(user) {
+    const profile = user.profile || {};
+    return {
+      ...emptyDonor,
+      name: user.full_name || '',
+      email: user.email || '',
+      phone: profile.phone || '',
+      bloodGroup: profile.blood_group || '',
+      province: profile.province || '',
+      district: profile.district || '',
+      address: profile.address || '',
+      photo: user.profile_photo_url || ''
+    };
+  }
+
+  async function loadDonorProfile() {
+    const message = $('profileMessage');
+    message.textContent = 'Loading donor profile…';
+    message.className = 'text-sm mt-3 text-slate-500';
+    $('profileForm').setAttribute('aria-busy', 'true');
+
+    try {
+      const result = await apiRequest('/api/auth/profile');
+      if (!result.user) throw new Error('The profile response did not include a user.');
+      donor = mapBackendDonor(result.user);
+      renderDonor();
+      profileLoaded = true;
+      message.textContent = '';
+      return true;
+    } catch (error) {
+      message.textContent = error.message || 'Unable to load your donor profile.';
+      message.className = 'text-sm mt-3 text-rose-700';
+      if (!profileLoaded) {
+        $('headerName').textContent = 'Profile unavailable';
+        $('summaryName').textContent = 'Profile unavailable';
+        $('summaryEmail').textContent = '—';
+        $('summaryLocation').textContent = '—';
+      }
+      return false;
+    } finally {
+      $('profileForm').removeAttribute('aria-busy');
+    }
   }
 
   function renderRequests() {
@@ -165,32 +196,6 @@
       action.textContent = 'Contact requester';
       row.appendChild(action);
       list.appendChild(row);
-    });
-  }
-
-  async function compressPhoto(file) {
-    const bitmap = await createImageBitmap(file);
-    const maxSide = 960;
-    const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
-    const canvas = document.createElement('canvas');
-    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
-    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
-    const context = canvas.getContext('2d');
-    if (!context) {
-      bitmap.close?.();
-      throw new Error('This browser cannot prepare the selected image.');
-    }
-    context.fillStyle = '#ffffff';
-    context.fillRect(0, 0, canvas.width, canvas.height);
-    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-    bitmap.close?.();
-    const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.84));
-    if (!blob) throw new Error('Could not process this image. Please choose another file.');
-    return await new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(reader.result);
-      reader.onerror = () => reject(new Error('Could not read this image.'));
-      reader.readAsDataURL(blob);
     });
   }
 
@@ -296,7 +301,7 @@
     list.scrollTop = list.scrollHeight;
   }
 
-  async function openConversation(id) {
+  async function openConversation(id, { focus = true } = {}) {
     if (messenger.unsubscribe) messenger.unsubscribe();
     messenger.activeId = id;
     const conversation = messenger.conversations.find((item) => byId(item.id) === byId(id));
@@ -340,7 +345,7 @@
     } finally {
       $('chatMessages').removeAttribute('aria-busy');
     }
-    $('chatMessageInput').focus();
+    if (focus) $('chatMessageInput').focus();
   }
 
   async function refreshConversations() {
@@ -469,7 +474,7 @@
       messenger.conversations = conversations;
       $('messengerStatus').textContent = 'Frontend demo · Messages are not delivered to other accounts';
       renderConversations();
-      if (conversations.length) await openConversation(conversations[0].id);
+      if (conversations.length) await openConversation(conversations[0].id, { focus: false });
     } catch (error) {
       messengerStatus(`Could not load demo conversations: ${error.message}`, true);
       $('conversationList').textContent = 'The chat demo could not load. Refresh the page to try again.';
@@ -486,18 +491,14 @@
   window.scrollToSection = scrollToSection;
   $('editProfileButton').addEventListener('click', () => scrollToSection('profile'));
 
-  $('availabilityToggle').addEventListener('change', (event) => {
-    donor.available = event.target.checked;
-    renderAvailability();
-    const saved = saveDonor();
-    setMessage(saved ? 'Availability saved on this device.' : 'Could not save availability in browser storage.', !saved);
-  });
-
-  $('profileForm').addEventListener('submit', (event) => {
+  $('profileForm').addEventListener('submit', async (event) => {
     event.preventDefault();
+    if (!profileLoaded) {
+      setMessage('Your profile must load before it can be updated.', true);
+      return;
+    }
     if (!event.currentTarget.reportValidity()) return;
-    donor = {
-      ...donor,
+    const updatedDonor = {
       name: $('nameInput').value.trim(),
       email: $('emailInput').value.trim(),
       phone: $('phoneInput').value.trim(),
@@ -506,11 +507,31 @@
       district: $('districtInput').value,
       address: $('addressInput').value.trim()
     };
-    renderDonor();
-    const saved = saveDonor();
-    setMessage(saved
-      ? 'Profile saved on this device.'
-      : 'Profile updated for this session, but browser storage is unavailable.', !saved);
+    const button = event.currentTarget.querySelector('[type="submit"]');
+    button.disabled = true;
+    button.textContent = 'Saving…';
+    try {
+      await apiRequest('/api/auth/profile', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          full_name: updatedDonor.name,
+          email: updatedDonor.email,
+          phone: updatedDonor.phone,
+          blood_group: updatedDonor.bloodGroup,
+          province: updatedDonor.province,
+          district: updatedDonor.district,
+          address: updatedDonor.address
+        })
+      });
+      const loaded = await loadDonorProfile();
+      if (loaded) setMessage('Profile updated successfully.');
+    } catch (error) {
+      setMessage(error.message || 'Unable to save your profile.', true);
+    } finally {
+      button.disabled = false;
+      button.textContent = 'Save Changes';
+    }
   });
 
   $('provinceInput').addEventListener('change', () => {
@@ -522,6 +543,11 @@
   $('profilePhotoInput').addEventListener('change', async (event) => {
     const file = event.currentTarget.files?.[0];
     if (!file) return;
+    if (!profileLoaded) {
+      setPhotoMessage('Your profile must load before a photo can be uploaded.', true);
+      event.currentTarget.value = '';
+      return;
+    }
     if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
       setPhotoMessage('Choose a JPG, PNG, or WebP image.', true);
       event.currentTarget.value = '';
@@ -533,17 +559,19 @@
       return;
     }
     const input = event.currentTarget;
-    const previousPhoto = donor.photo;
     input.disabled = true;
-    setPhotoMessage('Preparing your photo…');
+    setPhotoMessage('Uploading your photo…');
     try {
-      donor.photo = await compressPhoto(file);
-      if (!saveDonor()) throw new Error('Browser storage is full. Choose a smaller image.');
+      const formData = new FormData();
+      formData.append('photo', file);
+      const result = await apiRequest('/api/auth/profile/photo', {
+        method: 'POST',
+        body: formData
+      });
+      donor.photo = result.profile_photo_url || '';
       renderPhoto();
-      setMessage('Profile photo updated and saved on this device.');
+      setPhotoMessage('Profile photo updated.');
     } catch (error) {
-      donor.photo = previousPhoto;
-      renderPhoto();
       setPhotoMessage(error.message || 'Could not save this photo.', true);
       input.value = '';
     } finally {
@@ -551,15 +579,24 @@
     }
   });
 
-  $('removePhotoButton').addEventListener('click', () => {
-    donor.photo = '';
-    if (!saveDonor()) {
-      setPhotoMessage('Could not remove the photo from browser storage.', true);
+  $('removePhotoButton').addEventListener('click', async () => {
+    if (!profileLoaded) {
+      setPhotoMessage('Your profile must load before its photo can be removed.', true);
       return;
     }
-    $('profilePhotoInput').value = '';
-    renderPhoto();
-    setPhotoMessage('Profile photo removed.');
+    const button = $('removePhotoButton');
+    button.disabled = true;
+    try {
+      await apiRequest('/api/auth/profile/photo', { method: 'DELETE' });
+      donor.photo = '';
+      $('profilePhotoInput').value = '';
+      renderPhoto();
+      setPhotoMessage('Profile photo removed.');
+    } catch (error) {
+      setPhotoMessage(error.message || 'Could not remove your photo.', true);
+    } finally {
+      button.disabled = false;
+    }
   });
 
   document.querySelectorAll('.nav-link').forEach((link) => {
@@ -608,14 +645,13 @@
 
   function logout() {
     if (!window.confirm('Are you sure you want to log out?')) return;
-    localStorage.removeItem('token');
-    window.location.href = '../index.html';
+    clearSession();
+    window.location.href = '../pages/log%20in%20.html';
   }
   $('logoutButton').addEventListener('click', logout);
   $('settingsLogout').addEventListener('click', logout);
 
-  renderDonor();
   renderRequests();
   window.lucide?.createIcons?.();
+  loadDonorProfile();
 })();
-
