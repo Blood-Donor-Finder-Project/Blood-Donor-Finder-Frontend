@@ -1,11 +1,11 @@
-﻿
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>BLOODLINK | Donor Dashboard</title>
 
+  <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
       theme: {
@@ -29,7 +29,6 @@
       }
     };
   </script>
-  <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -151,7 +150,7 @@
             <span id="headerInitial">D</span><img id="headerPhoto" alt="Donor profile photo" hidden>
           </div>
           <div class="hidden sm:block">
-            <p id="headerName" class="text-sm font-bold">Donor Name</p>
+            <p id="headerName" class="text-sm font-bold">Loading profile…</p>
             <p class="text-xs text-slate-400">Blood Donor</p>
           </div>
         </div>
@@ -180,9 +179,9 @@
           </div>
 
           <div class="flex-1">
-            <h3 id="summaryName" class="font-bold text-lg">Donor Name</h3>
-            <p id="summaryEmail" class="text-sm text-slate-500">donor@example.com</p>
-            <p id="summaryLocation" class="mt-1 text-sm text-slate-500">Location not set</p>
+            <h3 id="summaryName" class="font-bold text-lg">Loading profile…</h3>
+            <p id="summaryEmail" class="text-sm text-slate-500">Loading profile…</p>
+            <p id="summaryLocation" class="mt-1 text-sm text-slate-500">Loading profile…</p>
             <span class="inline-flex mt-2 px-3 py-1 rounded-full bg-green-50 text-green-700 text-xs font-semibold">
               Donor Account
             </span>
@@ -190,7 +189,7 @@
 
           <div class="bg-rose-50 rounded-xl p-4 text-center min-w-24">
             <p class="text-xs text-slate-500">Blood Group</p>
-            <h2 id="summaryBlood" class="text-3xl font-extrabold text-rose-600">O+</h2>
+            <h2 id="summaryBlood" class="text-3xl font-extrabold text-rose-600">—</h2>
           </div>
 
           <button id="editProfileButton" type="button"
@@ -235,7 +234,7 @@
             <p class="text-sm text-slate-500">Availability</p>
             <i data-lucide="shield-check" class="text-purple-600"></i>
           </div>
-          <h2 id="statusCard" class="text-xl font-bold mt-4 text-green-600">Available</h2>
+          <h2 id="statusCard" class="text-xl font-bold mt-4 text-slate-500">Not set</h2>
           <p class="text-xs text-slate-400 mt-1">Your current status</p>
         </div>
 
@@ -247,13 +246,13 @@
           <div>
             <h3 class="font-bold text-lg">Donation Availability</h3>
             <p class="text-sm text-slate-500 mt-1">
-              Control whether you are available to receive donation requests.
+              Availability cannot be updated because the current profile API does not expose this setting.
             </p>
           </div>
 
           <label class="flex items-center gap-3 cursor-pointer">
-            <span id="availabilityLabel" class="text-sm font-semibold">Available</span>
-            <input id="availabilityToggle" type="checkbox" checked
+            <span id="availabilityLabel" class="text-sm font-semibold">Not set</span>
+            <input id="availabilityToggle" type="checkbox" disabled
               class="w-5 h-5 accent-rose-600">
           </label>
         </div>
@@ -379,7 +378,7 @@
             </div>
             <div class="min-w-0 flex-1">
               <label for="profilePhotoInput" class="text-sm font-bold text-slate-800">Profile photo</label>
-              <p class="mt-1 text-xs leading-5 text-slate-500">Choose a clear photo. JPG, PNG, or WebP, up to 5 MB. Your photo is saved in this browser.</p>
+              <p class="mt-1 text-xs leading-5 text-slate-500">Choose a clear photo. JPG, PNG, or WebP, up to 5 MB. Your photo is saved to your account.</p>
               <input id="profilePhotoInput" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="photoMessage"
                 class="mt-3 block w-full max-w-md text-sm text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-rose-100 file:px-4 file:py-2 file:font-semibold file:text-rose-700 hover:file:bg-rose-200">
               <p id="photoMessage" class="mt-2 text-xs text-slate-500" aria-live="polite">No photo selected.</p>
@@ -445,7 +444,7 @@
               class="bg-rose-600 hover:bg-rose-700 text-white px-6 py-3 rounded-xl font-semibold">
               Save Changes
             </button>
-            <p id="profileMessage" class="text-sm mt-3" aria-live="polite"></p>
+            <p id="profileMessage" class="text-sm mt-3" aria-live="polite">Loading donor profile…</p>
           </div>
         </form>
       </section>
@@ -502,12 +501,11 @@
   </main>
 </div>
 
-<script src="../assets/js/cambodia-districts.js"></script>
-<script src="../assets/js/config.js?v=20261226-2"></script>
-<script src="../assets/js/chat-demo-data.js?v=20261226-2"></script>
-<script src="../assets/js/chat-api.js?v=20261226-2"></script>
-<script src="../assets/js/doner.js?v=20261226-2"></script>
+<script type="module" src="../assets/js/cambodia-districts.js"></script>
+<script type="module" src="../assets/js/config.js?v=20261226-2"></script>
+<script type="module" src="../assets/js/chat-demo-data.js?v=20261226-2"></script>
+<script type="module" src="../assets/js/chat-api.js?v=20261226-2"></script>
+<script type="module" src="../assets/js/doner.js?v=20261231-1"></script>
 
 </body>
 </html>
-
