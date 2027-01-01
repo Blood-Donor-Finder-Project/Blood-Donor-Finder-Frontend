@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>
+  (() => { let s; try { s = JSON.parse(localStorage.getItem("bloodlink_session") || sessionStorage.getItem("bloodlink_session")); } catch (e) {} if (!s || !s.token || !s.user || s.user.role !== "admin") location.replace("singin.html"); })();
+</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BloodLink Admin Dashboard</title>
@@ -196,12 +199,14 @@ async function load() {
 $('search').addEventListener('input', showRows);
 // ---- Admin pages (saved in this browser; replace with API calls later) ----
 const KEY = 'bloodlink-admin';
+let registeredUsers = [];
+try { registeredUsers = JSON.parse(localStorage.getItem('bloodlink_users') || '[]'); } catch (e) {}
 let db = {
-  users: [
+  users: registeredUsers.map(u => ({name:u.name, role:u.role === 'donor' ? 'Donor' : 'Requester', group:u.blood_group || '', location:[u.province, u.district].filter(Boolean).join(', '), status:'Active'})).concat([
     {name:'Donor A', role:'Donor', group:'O+', location:'Phnom Penh', status:'Active'},
     {name:'Donor B', role:'Donor', group:'A+', location:'Kandal', status:'Active'},
     {name:'Requester A', role:'Requester', group:'O+', location:'Phnom Penh', status:'Active'}
-  ],
+  ]),
   requests: SAMPLE.requests,
   settings: {siteName:'BloodLink', adminName:'Admin'}
 };
@@ -312,7 +317,7 @@ function draw() {
 $('nav').addEventListener('click', e => {
   const a = e.target.closest('a'); if (!a) return;
   e.preventDefault();
-  if (a.textContent === 'Logout') alert('Logout needs a real login system on your backend.');
+  if (a.textContent === 'Logout') { localStorage.removeItem('bloodlink_session'); sessionStorage.removeItem('bloodlink_session'); location.href = 'singin.html'; }
   else open_(a.textContent);
 });
 $('rows').addEventListener('click', e => {
