@@ -1,4 +1,5 @@
-﻿const LOGIN_URL = "/pages/log%20in%20.html";
+﻿// Resolved from this file's location (assets/js/), so it works from any page.
+const LOGIN_URL = new URL("../../pages/log%20in%20.html", import.meta.url).href;
 const SESSION_KEY = "bloodlink_session";
 
 // Read the login session from browser storage.
