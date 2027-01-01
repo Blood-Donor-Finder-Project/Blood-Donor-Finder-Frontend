@@ -12,13 +12,8 @@
       <aside class="sidebar">
         <header class="sidebar-header">
           <a class="brand" href="dashboard.html" aria-label="BloodLink dashboard">
-            <span class="brand-mark" aria-hidden="true">
-              <svg viewBox="0 0 40 48">
-                <path d="M20 2C15.2 10.1 7 20.1 7 30.1C7 39.3 12.8 46 20 46C27.2 46 33 39.3 33 30.1C33 20.1 24.8 10.1 20 2Z" fill="currentColor"/>
-                <path d="M13.5 31.5C14.2 36.2 16.8 38.8 20.5 39.8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
-              </svg>
-            </span>
-            <span>BloodLink</span>
+            <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.5-2-5-1-1.5-2-3-5-8-3 5-4 6.5-5 8-1 1.5-2 3-2 5a7 7 0 0 0 7 7Z"/></svg></span>
+            <span class="brand-copy">BLOOD<strong>LINK</strong><small>DONATE BLOOD. SAVE LIVES.</small></span>
           </a>
         </header>
 
@@ -38,12 +33,12 @@
           <a class="nav-item" href="messages.html" data-message-nav>
             <svg viewBox="0 0 24 24"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"/><path d="M8 10h8M8 14h5"/></svg>
             <span>Chat / Messages</span>
-            <b class="nav-badge">3</b>
+            <b class="nav-badge" hidden></b>
           </a>
           <a class="nav-item" href="notifications.html" data-notification-nav>
             <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>
             <span>Notifications</span>
-            <b class="nav-badge">5</b>
+            <b class="nav-badge" hidden></b>
           </a>
           <a class="nav-item" href="profile.html">
             <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c.7-4.2 3.3-7 8-7s7.3 2.8 8 7"/></svg>
@@ -52,12 +47,6 @@
         </nav>
 
         <div class="sidebar-bottom">
-          <div class="help-card">
-            <span class="help-heart" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8z"/><path d="M12 8v7M8.5 11.5h7"/></svg>
-            </span>
-            <p>Together, we can save more lives.</p>
-          </div>
           <button id="logout-button" class="logout-button" type="button">
             <svg viewBox="0 0 24 24"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/></svg>
             <span>Logout</span>
@@ -72,12 +61,12 @@
           </button>
           <label class="search-box">
             <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
-            <input type="search" name="global-search" autocomplete="off" placeholder="Search donors, hospitals..." aria-label="Search donors and hospitals" />
+            <input type="search" name="requester-global-search" autocomplete="off" autocapitalize="none" placeholder="Search donors, hospitals..." aria-label="Search donors and hospitals" />
           </label>
           <div class="topbar-actions">
             <a class="icon-button bell-button" href="notifications.html" aria-label="Notifications">
               <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>
-              <b>5</b>
+              <b hidden></b>
             </a>
             <span class="profile-divider"></span>
             <div class="profile">
@@ -150,7 +139,6 @@
         </main>
       </section>
     </div>
-    <script type="module" src="../assets/js/sidebar.js"></script>
     <script type="module" src="../assets/js/dashboard-requester.js"></script>
   </body>
 </html>

@@ -1,4 +1,41 @@
 ﻿import { getSession, getUnreadConversationCount, getUnreadNotificationCount, getLoggedInUser, apiRequest } from "./store.js";
+
+function applyRequesterAvatar(element, photo, name) {
+  if (!element) return;
+  const initials = String(name || "Requester").trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
+  element.textContent = initials;
+  element.style.backgroundImage = "";
+  if (!photo) return;
+  const image = new Image();
+  image.onload = () => {
+    element.textContent = "";
+    element.style.backgroundImage = `url("${photo}")`;
+    element.style.backgroundSize = "cover";
+    element.style.backgroundPosition = "center";
+  };
+  image.onerror = () => {
+    element.textContent = initials;
+    element.style.backgroundImage = "";
+  };
+  image.src = photo;
+}
+
+async function loadNotificationBadge() {
+  try {
+    const result = await apiRequest("/api/notifications/unread-count");
+    const count = Math.max(0, Number(result.unread_count) || 0);
+    document.querySelectorAll("[data-notification-nav] .nav-badge, .bell-button b").forEach((badge) => {
+      badge.textContent = String(count);
+      badge.hidden = count === 0;
+    });
+  } catch {
+    document.querySelectorAll("[data-notification-nav] .nav-badge, .bell-button b").forEach((badge) => {
+      badge.hidden = true;
+    });
+  }
+}
+
+loadNotificationBadge();
 import { populateLocationSelect } from "./locations.js";
 
 const session = getSession();
@@ -10,20 +47,7 @@ if (!session) {
   const fullNameInput = document.querySelector("#full-name");
   if (fullNameInput) fullNameInput.value = session.name || "User";
   const avatar = document.querySelector(".avatar");
-  const initials = String(loggedInUser?.fullName || session.name || "User")
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((part) => part[0])
-    .join("")
-    .toUpperCase();
-  avatar.textContent = initials;
-  if (loggedInUser?.photo) {
-    avatar.textContent = "";
-    avatar.style.backgroundImage = `url("${loggedInUser.photo}")`;
-    avatar.style.backgroundSize = "cover";
-    avatar.style.backgroundPosition = "center";
-  }
+  applyRequesterAvatar(avatar, loggedInUser?.photo || loggedInUser?.profile_photo_url, loggedInUser?.fullName || session.name);
 }
 
 
@@ -42,24 +66,7 @@ if (session) {
         profileName.textContent = fullName;
       }
 
-      if (avatar) {
-        const initials = fullName
-          .trim()
-          .split(/\s+/)
-          .slice(0, 2)
-          .map((part) => part[0])
-          .join("")
-          .toUpperCase();
-
-        avatar.textContent = initials;
-
-        if (user.profile_photo_url) {
-          avatar.textContent = "";
-          avatar.style.backgroundImage = `url("${user.profile_photo_url}")`;
-          avatar.style.backgroundSize = "cover";
-          avatar.style.backgroundPosition = "center";
-        }
-      }
+      if (avatar) applyRequesterAvatar(avatar, user.profile_photo_url, fullName);
     })
     .catch((error) => {
       console.error("Could not load requester profile:", error);

@@ -9,6 +9,23 @@ import {
 const session = getSession();
 if (!session) window.location.replace("login.html");
 
+async function loadNotificationBadge() {
+  try {
+    const result = await apiRequest("/api/notifications/unread-count");
+    const count = Math.max(0, Number(result.unread_count) || 0);
+    document.querySelectorAll("[data-notification-nav] .nav-badge, .bell-button b").forEach((badge) => {
+      badge.textContent = String(count);
+      badge.hidden = count === 0;
+    });
+  } catch {
+    document.querySelectorAll("[data-notification-nav] .nav-badge, .bell-button b").forEach((badge) => {
+      badge.hidden = true;
+    });
+  }
+}
+
+loadNotificationBadge();
+
 let bloodRequests = [];
 
 let user = getLoggedInUser();
@@ -138,11 +155,47 @@ function setTopBarIdentity() {
   const name = user.fullName || "Requester";
   document.querySelector("#profile-name").textContent = name;
   const topAvatar = document.querySelector("#top-avatar");
-  topAvatar.textContent = "";
-  topAvatar.style.backgroundImage = user.photo ? `url("${escapeAttribute(user.photo)}")` : "";
-  topAvatar.style.backgroundSize = "cover";
-  topAvatar.style.backgroundPosition = "center";
-  if (!user.photo) topAvatar.textContent = initials(name);
+  applyAvatar(topAvatar, user.photo, name);
+}
+
+function applyAvatar(element, photo, name) {
+  if (!element) return;
+  const fallback = initials(name);
+  element.textContent = fallback;
+  element.style.backgroundImage = "";
+
+  if (!photo) return;
+
+  const image = new Image();
+  image.onload = () => {
+    element.textContent = "";
+    element.style.backgroundImage = `url("${escapeAttribute(photo)}")`;
+    element.style.backgroundSize = "cover";
+    element.style.backgroundPosition = "center";
+  };
+  image.onerror = () => {
+    element.textContent = fallback;
+    element.style.backgroundImage = "";
+  };
+  image.src = photo;
+}
+
+function updateSessionPhoto(photo) {
+  [localStorage, sessionStorage].forEach((storage) => {
+    const raw = storage.getItem("bloodlink_session");
+    if (!raw) return;
+    try {
+      const session = JSON.parse(raw);
+      session.user = {
+        ...session.user,
+        photo,
+        profile_photo_url: photo
+      };
+      storage.setItem("bloodlink_session", JSON.stringify(session));
+    } catch {
+      // Leave storage unchanged if the session is malformed.
+    }
+  });
 }
 
 function completenessItems() {
@@ -170,11 +223,7 @@ function renderSummary() {
 
   const summaryAvatar = document.querySelector("#summary-avatar");
   const removeButton = document.querySelector("#remove-photo");
-  summaryAvatar.textContent = "";
-  summaryAvatar.style.backgroundImage = user.photo ? `url("${escapeAttribute(user.photo)}")` : "";
-  summaryAvatar.style.backgroundSize = "cover";
-  summaryAvatar.style.backgroundPosition = "center";
-  if (!user.photo) summaryAvatar.textContent = initials(user.fullName);
+  applyAvatar(summaryAvatar, user.photo, user.fullName);
   removeButton.hidden = !user.photo;
 
   document.querySelector("#stat-made").textContent =
@@ -592,6 +641,7 @@ savePhotoButton.addEventListener("click", async () => {
     });
 
     user.photo = result.profile_photo_url || "";
+    updateSessionPhoto(user.photo);
 
     pendingPhoto = null;
     pendingPhotoFile = null;
@@ -623,8 +673,10 @@ document.querySelector("#confirm-remove").addEventListener("click", async () => 
     });
 
     user.photo = "";
+    updateSessionPhoto("");
 
     closeModal(removeModal);
+    setTopBarIdentity();
     renderSummary();
     renderCards();
 

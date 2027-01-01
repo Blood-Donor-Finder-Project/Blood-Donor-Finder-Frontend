@@ -25,10 +25,6 @@ if (nav) {
 
 const sidebarBottom = document.querySelector(".sidebar-bottom");
 if (sidebarBottom) {
-  const logout = sidebarBottom.querySelector(".logout-button");
-  const help = sidebarBottom.querySelector(".help-card");
-  if (logout) sidebarBottom.insertBefore(logout, help || null);
-  if (help) sidebarBottom.appendChild(help);
   sidebarBottom.style.borderTop = "1px solid #edf0f4";
   sidebarBottom.style.marginTop = "auto";
 }

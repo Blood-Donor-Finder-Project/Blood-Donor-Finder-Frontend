@@ -1,9 +1,39 @@
 import {
+  apiRequest,
   clearSession,
   getLoggedInUser,
   getUnreadConversationCount,
   getUnreadNotificationCount
 } from "./store.js";
+
+function applyRequesterAvatar(element, photo, name) {
+  if (!element) return;
+  const initials = String(name || "Requester").trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
+  element.textContent = initials;
+  element.style.backgroundImage = "";
+  if (!photo) return;
+  const image = new Image();
+  image.onload = () => { element.textContent = ""; element.style.backgroundImage = `url("${photo}")`; element.style.backgroundSize = "cover"; element.style.backgroundPosition = "center"; };
+  image.onerror = () => { element.textContent = initials; element.style.backgroundImage = ""; };
+  image.src = photo;
+}
+
+async function loadNotificationBadge() {
+  try {
+    const result = await apiRequest("/api/notifications/unread-count");
+    const count = Math.max(0, Number(result.unread_count) || 0);
+    document.querySelectorAll("[data-notification-nav] .nav-badge, .bell-button b").forEach((badge) => {
+      badge.textContent = String(count);
+      badge.hidden = count === 0;
+    });
+  } catch {
+    document.querySelectorAll("[data-notification-nav] .nav-badge, .bell-button b").forEach((badge) => {
+      badge.hidden = true;
+    });
+  }
+}
+
+loadNotificationBadge();
 
 const Leaflet = window.L;
 
@@ -387,16 +417,7 @@ function initializeHospitalPage() {
   if (user && profileName) {
     profileName.textContent = user.fullName || "Sokha Rith";
   }
-  if (user && topAvatar) {
-    const name = user.fullName || "Sokha Rith";
-    topAvatar.textContent = name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
-    if (user.photo) {
-      topAvatar.textContent = "";
-      topAvatar.style.backgroundImage = `url("${user.photo}")`;
-      topAvatar.style.backgroundSize = "cover";
-      topAvatar.style.backgroundPosition = "center";
-    }
-  }
+  if (user && topAvatar) applyRequesterAvatar(topAvatar, user.photo || user.profile_photo_url, user.fullName);
 
   if (Leaflet) {
     map = Leaflet.map("hospital-map", {

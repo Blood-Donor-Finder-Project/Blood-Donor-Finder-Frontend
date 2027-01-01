@@ -5,6 +5,35 @@ import {
   getUnreadNotificationCount
 } from "./store.js";
 
+function applyRequesterAvatar(element, photo, name) {
+  if (!element) return;
+  const initials = String(name || "Requester").trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
+  element.textContent = initials;
+  element.style.backgroundImage = "";
+  if (!photo) return;
+  const image = new Image();
+  image.onload = () => { element.textContent = ""; element.style.backgroundImage = `url("${photo}")`; element.style.backgroundSize = "cover"; element.style.backgroundPosition = "center"; };
+  image.onerror = () => { element.textContent = initials; element.style.backgroundImage = ""; };
+  image.src = photo;
+}
+
+async function loadNotificationBadge() {
+  try {
+    const result = await apiRequest("/api/notifications/unread-count");
+    const count = Math.max(0, Number(result.unread_count) || 0);
+    document.querySelectorAll("[data-notification-nav] .nav-badge, .bell-button b").forEach((badge) => {
+      badge.textContent = String(count);
+      badge.hidden = count === 0;
+    });
+  } catch {
+    document.querySelectorAll("[data-notification-nav] .nav-badge, .bell-button b").forEach((badge) => {
+      badge.hidden = true;
+    });
+  }
+}
+
+loadNotificationBadge();
+
 const loggedInUser = getLoggedInUser();
 
 if (!loggedInUser) {
@@ -17,16 +46,7 @@ const avatar = document.querySelector(".avatar");
 const displayName = String(loggedInUser?.fullName || "").trim();
 
 profileName.textContent = displayName || "Requester";
-avatar.textContent = displayName
-  ? displayName.split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase()
-  : "";
-
-if (loggedInUser?.photo) {
-  avatar.textContent = "";
-  avatar.style.backgroundImage = `url("${loggedInUser.photo}")`;
-  avatar.style.backgroundSize = "cover";
-  avatar.style.backgroundPosition = "center";
-}
+applyRequesterAvatar(avatar, loggedInUser?.photo || loggedInUser?.profile_photo_url, displayName);
 
 const tableBody = document.querySelector("#request-table-body");
 const statusFilter = document.querySelector("#status-filter");
