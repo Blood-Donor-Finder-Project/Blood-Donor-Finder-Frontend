@@ -335,6 +335,11 @@
       password: data.password,
       role: selectedRole,
       phone,
+      address: data.address.trim(),
+      date_of_birth: data.dateOfBirth.trim(),
+      gender: data.gender.trim(),
+      commune: data.commune.trim(),
+      location: data.location.trim(),
       province: data.province.trim(),
       district: data.district?.trim() || null
     };
