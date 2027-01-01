@@ -1,0 +1,370 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BLOODLINK | Admin Login</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: #fffafa;
+        }
+
+        .hero {
+            background:
+                radial-gradient(circle at 85% 65%, rgba(255, 45, 83, .75), transparent 38%),
+                linear-gradient(135deg, #510012 0%, #95001e 55%, #d30c36 100%);
+        }
+
+        .login-card {
+            box-shadow: 0 25px 80px rgba(100, 0, 30, .09);
+        }
+
+        .input-field {
+            transition: all .25s ease;
+        }
+
+        .input-field:focus {
+            border-color: #c81035;
+            box-shadow: 0 0 0 4px rgba(200, 16, 53, .08);
+            outline: none;
+        }
+
+        .login-btn {
+            background: linear-gradient(110deg, #e60032, #b8002a);
+            transition: all .25s ease;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 25px rgba(190, 0, 40, .25);
+        }
+
+        .decoration {
+            position: absolute;
+            border: 1px solid rgba(255,255,255,.1);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        @media (min-width: 768px) {
+            main { height: 100vh; min-height: 0; }
+            main > section { height: 100vh; min-height: 0 !important; }
+            .hero { padding: 2rem 2.5rem !important; }
+            .hero > .relative.z-10.mt-16 { margin-top: 0 !important; }
+            .hero h1 { margin-top: 1rem !important; font-size: clamp(2.4rem, 3.4vw, 3.3rem) !important; line-height: 1.08 !important; }
+            .hero h1 + p { max-width: 28rem !important; margin-top: .85rem !important; font-size: 1rem !important; }
+            .hero > p:last-child { margin-top: .5rem !important; }
+            main > section:last-child { padding: 1.5rem 2rem !important; }
+            .login-card { width: 100%; max-width: 430px !important; margin: 0 !important; padding: 1.5rem !important; border-radius: 22px !important; }
+            .login-card form { display: flex; flex-direction: column; gap: .65rem; margin-top: 1rem !important; }
+            .login-card form > * + * { margin-top: 0 !important; }
+            .login-card form > div { margin: 0 !important; }
+            .login-card label { margin-bottom: .5rem !important; }
+            .login-card input { height: 2.9rem !important; border-radius: 11px !important; }
+            .login-card #submitBtn { height: 3rem !important; border-radius: 11px !important; }
+            .login-card > .my-8 { margin: 1rem 0 !important; }
+        }
+
+        @media (max-width: 767px) {
+            .hero { min-height: auto; padding: 1.5rem !important; }
+            .hero > .relative.z-10.mt-16 { margin-top: 2rem !important; }
+            .hero h1 { font-size: 2.75rem !important; margin-top: 1rem !important; }
+            .hero > p:last-child { margin-top: 1rem !important; }
+            main > section:last-child { padding: 2rem 1.25rem !important; }
+            .login-card { margin: 0 !important; padding: 1.5rem !important; border-radius: 22px !important; }
+            .login-card form { display: flex; flex-direction: column; gap: 1rem; margin-top: 1.5rem !important; }
+            .login-card form > * + * { margin-top: 0 !important; }
+            .login-card form > div { margin: 0 !important; }
+            .login-card label { margin-bottom: .5rem !important; }
+            .login-card input { height: 3.1rem !important; border-radius: 12px !important; }
+            .login-card #submitBtn { height: 3.2rem !important; border-radius: 12px !important; }
+            .login-card > .my-8 { margin: 1rem 0 !important; }
+        }
+    </style>
+</head>
+
+<body>
+
+<main class="min-h-screen grid grid-cols-1 md:grid-cols-2">
+
+    <!-- LEFT SIDE: BRANDING -->
+    <section class="hero relative overflow-hidden text-white px-8 py-10 md:px-14 md:py-12 flex flex-col justify-between">
+
+        <div class="decoration w-96 h-96 -top-32 -right-32"></div>
+        <div class="decoration w-80 h-80 bottom-[-150px] left-[-100px]"></div>
+
+        <!-- Logo -->
+        <div class="relative z-10 flex items-center gap-4">
+            <div class="w-16 h-16 rounded-2xl bg-white/15 flex items-center justify-center backdrop-blur">
+                <i data-lucide="droplet" class="w-9 h-9 text-white fill-white/20"></i>
+            </div>
+
+            <div>
+                <h2 class="text-2xl font-extrabold tracking-tight">
+                    BLOODLINK
+                </h2>
+            <p class="text-sm text-white/75 mt-1">
+                    Blood donor network
+                </p>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="relative z-10 mt-8 md:mt-0">
+
+            <span class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 border border-white/10 text-sm font-semibold tracking-wide">
+                <i data-lucide="heart" class="w-4 h-4 fill-pink-200 text-pink-200"></i>
+                ADMINISTRATION PORTAL
+            </span>
+
+            <h1 class="text-5xl md:text-6xl xl:text-7xl font-extrabold leading-[1.08] tracking-tight mt-5">
+                Every drop<br>
+                brings <span class="text-pink-200">hope.</span>
+            </h1>
+
+            <p class="text-base md:text-lg text-white/80 leading-relaxed max-w-md mt-4">
+                Manage your donor community and keep essential blood services moving.
+            </p>
+        </div>
+
+        <p class="relative z-10 text-xs text-white/50 mt-8">
+            © 2027 BLOODLINK. All rights reserved.
+        </p>
+
+    </section>
+
+
+    <!-- RIGHT SIDE: LOGIN -->
+    <section class="relative min-h-screen flex flex-col justify-center items-center px-6 py-12 md:px-12 lg:px-16">
+
+        <!-- Login Card -->
+        <div class="login-card w-full max-w-md bg-white rounded-3xl border border-gray-100 p-6 sm:p-8">
+
+            <h2 class="text-3xl font-bold text-gray-900 tracking-tight">
+                Sign in
+            </h2>
+
+            <p class="text-sm text-gray-500 mt-2 leading-relaxed">
+                Enter your administrator account details to continue.
+            </p>
+
+
+            <!-- Login Form -->
+            <form id="loginForm" class="mt-6 space-y-5">
+
+                <!-- Email -->
+                <div>
+                    <label for="email" class="flex items-center gap-2 text-sm font-semibold text-gray-800 mb-2">
+                        <i data-lucide="mail" class="w-5 h-5"></i>
+                        Email
+                    </label>
+
+                    <input
+                        id="email"
+                        type="email"
+                        placeholder="Enter your email address"
+                        required
+                        autocomplete="username"
+                        class="input-field w-full h-14 px-4 rounded-xl border border-gray-200 bg-white text-gray-800 placeholder:text-gray-400"
+                    >
+                </div>
+
+
+                <!-- Password -->
+                <div>
+                    <label for="password" class="flex items-center gap-2 text-sm font-semibold text-gray-800 mb-2">
+                        <i data-lucide="lock" class="w-5 h-5"></i>
+                        Password
+                    </label>
+
+                    <div class="relative">
+
+                        <input
+                            id="password"
+                            type="password"
+                            placeholder="Enter your password"
+                            required
+                            autocomplete="current-password"
+                            class="input-field w-full h-14 px-4 pr-14 rounded-xl border border-gray-200 bg-white text-gray-800 placeholder:text-gray-400"
+                        >
+
+                        <button
+                            type="button"
+                            id="togglePassword"
+                            class="absolute right-5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-red-600"
+                            aria-label="Show password"
+                        >
+                            <i data-lucide="eye-off" class="w-5 h-5"></i>
+                        </button>
+
+                    </div>
+                </div>
+
+
+                <!-- Remember / Forgot -->
+                <div class="flex justify-between items-center text-sm">
+
+                    <label class="flex items-center gap-2 text-gray-600 cursor-pointer">
+                        <input id="remember" type="checkbox" class="accent-red-600 w-4 h-4">
+                        Remember me
+                    </label>
+
+                </div>
+
+
+                <!-- Error Message -->
+                <p id="errorMessage" class="hidden text-sm text-red-600" role="alert"></p>
+
+                <!-- Sign In Button -->
+                <button
+                    type="submit"
+                    id="submitBtn"
+                    class="login-btn w-full h-14 rounded-xl text-white font-semibold text-base flex justify-center items-center gap-3"
+                >
+                    <i data-lucide="log-in" class="w-5 h-5"></i>
+                    Sign In
+                </button>
+
+            </form>
+
+
+            <p class="mt-5 flex items-center justify-center gap-2 text-xs text-gray-500">
+                <i data-lucide="shield-check" class="w-4 h-4 text-rose-700"></i>
+                Secure administrator access
+            </p>
+
+        </div>
+
+    </section>
+
+</main>
+
+
+<!-- JavaScript -->
+<script>
+
+    // Initialize icons
+    lucide.createIcons();
+
+
+    // Show / Hide Password
+    const passwordInput = document.getElementById("password");
+    const togglePassword = document.getElementById("togglePassword");
+
+    togglePassword.addEventListener("click", () => {
+
+        const isPassword = passwordInput.type === "password";
+
+        passwordInput.type = isPassword ? "text" : "password";
+
+        togglePassword.innerHTML = isPassword
+            ? '<i data-lucide="eye" class="w-5 h-5"></i>'
+            : '<i data-lucide="eye-off" class="w-5 h-5"></i>';
+
+        togglePassword.setAttribute(
+            "aria-label",
+            isPassword ? "Hide password" : "Show password"
+        );
+
+        lucide.createIcons();
+    });
+
+
+    // Login Form Validation
+    const loginForm = document.getElementById("loginForm");
+    const errorMessage = document.getElementById("errorMessage");
+
+    loginForm.addEventListener("submit", async (event) => {
+
+        event.preventDefault();
+
+        const email = document.getElementById("email").value.trim();
+        const password = passwordInput.value;
+
+        errorMessage.classList.add("hidden");
+
+        if (!email || !password) {
+            showError("Please enter your email and password.");
+            return;
+        }
+
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            showError("Please enter a valid email address.");
+            return;
+        }
+
+        if (password.length < 8) {
+            showError("Password must contain at least 8 characters.");
+            return;
+        }
+
+        const submitButton = document.getElementById("submitBtn");
+        const originalButton = submitButton.innerHTML;
+        submitButton.disabled = true;
+        submitButton.innerHTML = "Signing in...";
+
+        try {
+            const response = await fetch("/api/auth/admin-login", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ email, password })
+            });
+            const data = await response.json().catch(() => ({}));
+
+            if (!response.ok) {
+                throw new Error(data.message || "Unable to sign in. Check your email and password.");
+            }
+            if (!data.token || !data.user || data.user.role !== "admin") {
+                throw new Error("This account does not have administrator access.");
+            }
+
+            localStorage.removeItem("bloodlink_session");
+            sessionStorage.removeItem("bloodlink_session");
+            const storage = document.getElementById("remember").checked ? localStorage : sessionStorage;
+            storage.setItem("bloodlink_session", JSON.stringify({ token: data.token, user: data.user }));
+            window.location.assign("dashbordadmin.html");
+        } catch (error) {
+            showError(error.message || "Could not connect to the sign-in service.");
+        } finally {
+            submitButton.disabled = false;
+            submitButton.innerHTML = originalButton;
+            lucide.createIcons();
+        }
+
+    });
+
+
+    function showError(message, isError = true) {
+
+        errorMessage.textContent = message;
+
+        errorMessage.classList.remove("hidden");
+
+        errorMessage.className = isError
+            ? "text-sm text-red-600"
+            : "text-sm text-green-600";
+
+    }
+
+</script>
+
+</body>
+</html>
