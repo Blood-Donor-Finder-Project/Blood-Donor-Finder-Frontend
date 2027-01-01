@@ -8,6 +8,7 @@
   const roleBadge = document.getElementById('roleBadge');
   const intro = document.getElementById('intro');
   const donorFields = [...document.querySelectorAll('.donor-only')];
+  const bloodGroupInput = document.getElementById('bloodGroup');
   const dateInput = document.getElementById('dob');
   const provinceInput = document.getElementById('province');
   const districtInput = document.getElementById('district');
@@ -159,11 +160,13 @@
       : 'Create requester account';
 
     donorFields.forEach((section) => {
-      section.classList.toggle('hidden', !donor);
+      const isBloodGroupField = section.contains(bloodGroupInput);
+
+      section.classList.toggle('hidden', !donor && !isBloodGroupField);
 
       section.querySelectorAll('input,select').forEach((input) => {
-        input.required = donor &&
-          ['bloodGroup', 'contactConsent', 'availability'].includes(input.name);
+        input.required = isBloodGroupField ||
+          (donor && ['contactConsent', 'availability'].includes(input.name));
       });
     });
 
@@ -336,9 +339,7 @@
       district: data.district?.trim() || null
     };
 
-    if (selectedRole === 'donor') {
-      registrationData.blood_group = data.bloodGroup.trim().toUpperCase();
-    }
+    registrationData.blood_group = data.bloodGroup.trim().toUpperCase();
 
     button.disabled = true;
     button.setAttribute('aria-busy', 'true');
