@@ -1,5 +1,6 @@
 ﻿<!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -36,476 +37,574 @@
   <link rel="stylesheet" href="../assets/css/donor-chat.css">
 
   <style>
-    body { font-family: Inter, sans-serif; }
-    html { scroll-behavior: smooth; scroll-padding-top: 96px; }
-    .skip-link { position: fixed; left: 1rem; top: -5rem; z-index: 60; border-radius: .75rem; background: #711728; color: #fff; padding: .75rem 1rem; font-weight: 700; }
-    .skip-link:focus { top: 1rem; }
-    :focus-visible { outline: 3px solid #b51e36; outline-offset: 3px; }
-    .donor-avatar img { width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
-    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; } }
+    body {
+      font-family: Inter, sans-serif;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 96px;
+    }
+
+    .skip-link {
+      position: fixed;
+      left: 1rem;
+      top: -5rem;
+      z-index: 60;
+      border-radius: .75rem;
+      background: #711728;
+      color: #fff;
+      padding: .75rem 1rem;
+      font-weight: 700;
+    }
+
+    .skip-link:focus {
+      top: 1rem;
+    }
+
+    :focus-visible {
+      outline: 3px solid #b51e36;
+      outline-offset: 3px;
+    }
+
+    .donor-avatar img {
+      width: 100%;
+      height: 100%;
+      border-radius: inherit;
+      object-fit: cover;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+        animation-duration: .01ms !important;
+      }
+    }
+
     .nav-link.active {
       background: #fff0f2;
       color: #94172a;
       font-weight: 700;
     }
-    .nav-link { transition: .2s; }
-    .section { scroll-margin-top: 24px; }
+
+    .nav-link {
+      transition: .2s;
+    }
+
+    .section {
+      scroll-margin-top: 24px;
+    }
   </style>
 </head>
 
 <body class="bg-slate-50 text-slate-800">
 
-<a class="skip-link" href="#mainContent">Skip to main content</a>
+  <a class="skip-link" href="#mainContent">Skip to main content</a>
 
-<div class="min-h-screen flex">
+  <div class="min-h-screen flex">
 
-  <!-- SIDEBAR -->
-  <aside id="sidebar" aria-label="Donor navigation"
-    class="fixed md:sticky top-0 left-0 z-50 h-screen w-64 bg-white border-r border-slate-200 p-5 flex flex-col -translate-x-full md:translate-x-0 transition-transform">
+    <!-- SIDEBAR -->
+    <aside id="sidebar" aria-label="Donor navigation"
+      class="fixed md:sticky top-0 left-0 z-50 h-screen w-64 bg-white border-r border-slate-200 p-5 flex flex-col -translate-x-full md:translate-x-0 transition-transform">
 
-    <div class="flex items-center gap-3 mb-10">
-      <div class="bg-rose-600 text-white p-2.5 rounded-xl">
-        <i data-lucide="heart-handshake"></i>
-      </div>
-      <div>
-        <h1 class="font-extrabold text-xl text-slate-900">BLOODLINK</h1>
-        <p class="text-xs text-slate-400">Donor Portal</p>
-      </div>
-    </div>
-
-    <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">
-      Workspace
-    </p>
-
-    <nav class="space-y-1 flex-1">
-      <a href="#overview" class="nav-link active flex items-center gap-3 p-3 rounded-xl">
-        <i data-lucide="layout-dashboard" size="19"></i> Overview
-      </a>
-
-      <a href="#requests" class="nav-link flex items-center gap-3 p-3 rounded-xl hover:bg-slate-100">
-        <i data-lucide="droplets" size="19"></i> Blood Requests
-      </a>
-
-      <a href="#messenger" class="nav-link flex items-center gap-3 p-3 rounded-xl hover:bg-slate-100">
-        <i data-lucide="messages-square" size="19"></i> Messenger
-      </a>
-
-      <a href="#profile" class="nav-link flex items-center gap-3 p-3 rounded-xl hover:bg-slate-100">
-        <i data-lucide="user-round" size="19"></i> My Profile
-      </a>
-
-      <a href="#history" class="nav-link flex items-center gap-3 p-3 rounded-xl hover:bg-slate-100">
-        <i data-lucide="history" size="19"></i> Donation History
-      </a>
-
-      <a href="#notifications" class="nav-link flex items-center gap-3 p-3 rounded-xl hover:bg-slate-100">
-        <i data-lucide="bell" size="19"></i> Notifications
-      </a>
-
-      <a href="#settings" class="nav-link flex items-center gap-3 p-3 rounded-xl hover:bg-slate-100">
-        <i data-lucide="settings" size="19"></i> Settings
-      </a>
-    </nav>
-
-    <div class="bg-rose-50 rounded-2xl p-4 mb-5">
-      <i data-lucide="heart" class="text-rose-600 mb-2"></i>
-      <h3 class="font-bold text-sm">Be Someone's Hero</h3>
-      <p class="text-xs text-slate-500 mt-1">
-        Your blood donation can save lives.
-      </p>
-    </div>
-
-    <button id="logoutButton"
-      class="flex items-center gap-3 p-3 text-slate-500 hover:text-rose-600">
-      <i data-lucide="log-out"></i> Logout
-    </button>
-  </aside>
-
-  <!-- MOBILE OVERLAY -->
-  <div id="overlay" class="hidden fixed inset-0 bg-black/40 z-40 md:hidden" aria-hidden="true"></div>
-
-  <!-- MAIN -->
-  <main id="mainContent" class="flex-1 min-w-0">
-
-    <!-- HEADER -->
-    <header class="bg-white border-b border-slate-200 px-5 md:px-8 py-4 flex items-center justify-between sticky top-0 z-30">
-      <div class="flex items-center gap-3">
-        <button id="menuButton" type="button" class="md:hidden p-2 rounded-lg hover:bg-slate-100" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false">
-          <i data-lucide="menu"></i>
-        </button>
+      <div class="flex items-center gap-3 mb-10">
+        <div class="bg-rose-600 text-white p-2.5 rounded-xl">
+          <i data-lucide="heart-handshake"></i>
+        </div>
         <div>
+          <h1 class="font-extrabold text-xl text-slate-900">BLOODLINK</h1>
           <p class="text-xs text-slate-400">Donor Portal</p>
-          <h2 class="font-bold text-lg">Dashboard</h2>
         </div>
       </div>
 
-      <div class="flex items-center gap-4">
-        <button id="notificationsButton" type="button" aria-label="Go to notifications"
-          class="relative p-2 rounded-xl hover:bg-slate-100">
-          <i data-lucide="bell"></i>
-        </button>
+      <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">
+        Workspace
+      </p>
 
-        <div class="flex items-center gap-2">
-          <div class="donor-avatar w-10 h-10 bg-rose-100 rounded-full overflow-hidden flex items-center justify-center text-rose-700 font-bold">
-            <span id="headerInitial">D</span><img id="headerPhoto" alt="Donor profile photo" hidden>
-          </div>
-          <div class="hidden sm:block">
-            <p id="headerName" class="text-sm font-bold">Loading profile…</p>
-            <p class="text-xs text-slate-400">Blood Donor</p>
-          </div>
-        </div>
-      </div>
-    </header>
+      <nav class="space-y-1 flex-1">
+        <a href="#overview" class="nav-link active flex items-center gap-3 p-3 rounded-xl">
+          <i data-lucide="layout-dashboard" size="19"></i> Overview
+        </a>
 
-    <div class="p-5 md:p-8 max-w-7xl mx-auto">
+        <a href="#requests" class="nav-link flex items-center gap-3 p-3 rounded-xl hover:bg-slate-100">
+          <i data-lucide="droplets" size="19"></i> Blood Requests
+        </a>
 
-      <!-- WELCOME -->
-      <section id="overview" class="section mb-8">
-        <p class="text-sm font-semibold text-rose-700">Your donor workspace</p>
-        <h1 class="text-2xl md:text-3xl font-extrabold mt-1">
-          Hello, <span id="welcomeName">Donor</span>!
-        </h1>
-        <p class="text-slate-500 text-sm mt-2">
-          Here is your donation activity and account overview.
+        <a href="#messenger" class="nav-link flex items-center gap-3 p-3 rounded-xl hover:bg-slate-100">
+          <i data-lucide="messages-square" size="19"></i> Messenger
+        </a>
+
+        <a href="#profile" class="nav-link flex items-center gap-3 p-3 rounded-xl hover:bg-slate-100">
+          <i data-lucide="user-round" size="19"></i> My Profile
+        </a>
+
+        <a href="#history" class="nav-link flex items-center gap-3 p-3 rounded-xl hover:bg-slate-100">
+          <i data-lucide="history" size="19"></i> Donation History
+        </a>
+
+        <a href="#notifications" class="nav-link flex items-center gap-3 p-3 rounded-xl hover:bg-slate-100">
+          <i data-lucide="bell" size="19"></i> Notifications
+        </a>
+
+        <a href="#settings" class="nav-link flex items-center gap-3 p-3 rounded-xl hover:bg-slate-100">
+          <i data-lucide="settings" size="19"></i> Settings
+        </a>
+      </nav>
+
+      <div class="bg-rose-50 rounded-2xl p-4 mb-5">
+        <i data-lucide="heart" class="text-rose-600 mb-2"></i>
+        <h3 class="font-bold text-sm">Be Someone's Hero</h3>
+        <p class="text-xs text-slate-500 mt-1">
+          Your blood donation can save lives.
         </p>
-      </section>
+      </div>
 
-      <!-- PROFILE SUMMARY -->
-      <section class="bg-white border border-slate-200 rounded-2xl p-5 md:p-6 mb-7">
-        <div class="flex flex-col sm:flex-row sm:items-center gap-5">
+      <button id="logoutButton" class="flex items-center gap-3 p-3 text-slate-500 hover:text-rose-600">
+        <i data-lucide="log-out"></i> Logout
+      </button>
+    </aside>
 
-          <div class="donor-avatar w-16 h-16 bg-rose-100 rounded-2xl overflow-hidden flex items-center justify-center text-rose-700 text-2xl font-bold">
-            <i id="summaryPhotoFallback" data-lucide="user-round" class="w-8 h-8 text-rose-600"></i><img id="summaryPhoto" alt="Donor profile photo" hidden>
-          </div>
+    <!-- MOBILE OVERLAY -->
+    <div id="overlay" class="hidden fixed inset-0 bg-black/40 z-40 md:hidden" aria-hidden="true"></div>
 
-          <div class="flex-1">
-            <h3 id="summaryName" class="font-bold text-lg">Loading profile…</h3>
-            <p id="summaryEmail" class="text-sm text-slate-500">Loading profile…</p>
-            <p id="summaryLocation" class="mt-1 text-sm text-slate-500">Loading profile…</p>
-            <span class="inline-flex mt-2 px-3 py-1 rounded-full bg-green-50 text-green-700 text-xs font-semibold">
-              Donor Account
-            </span>
-          </div>
+    <!-- MAIN -->
+    <main id="mainContent" class="flex-1 min-w-0">
 
-          <div class="bg-rose-50 rounded-xl p-4 text-center min-w-24">
-            <p class="text-xs text-slate-500">Blood Group</p>
-            <h2 id="summaryBlood" class="text-3xl font-extrabold text-rose-600">—</h2>
-          </div>
-
-          <button id="editProfileButton" type="button"
-            class="border border-slate-200 px-4 py-2.5 rounded-xl text-sm font-semibold hover:bg-slate-50">
-            Edit Profile
+      <!-- HEADER -->
+      <header
+        class="bg-white border-b border-slate-200 px-5 md:px-8 py-4 flex items-center justify-between sticky top-0 z-30">
+        <div class="flex items-center gap-3">
+          <button id="menuButton" type="button" class="md:hidden p-2 rounded-lg hover:bg-slate-100"
+            aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false">
+            <i data-lucide="menu"></i>
           </button>
-        </div>
-      </section>
-
-      <!-- STATISTICS -->
-      <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 mb-8">
-
-        <div class="bg-white p-5 rounded-2xl border border-slate-200">
-          <div class="flex justify-between">
-            <p class="text-sm text-slate-500">Total Donations</p>
-            <i data-lucide="heart" class="text-rose-600"></i>
-          </div>
-          <h2 id="totalDonations" class="text-3xl font-extrabold mt-4">0</h2>
-          <p class="text-xs text-slate-400 mt-1">Completed donations</p>
-        </div>
-
-        <div class="bg-white p-5 rounded-2xl border border-slate-200">
-          <div class="flex justify-between">
-            <p class="text-sm text-slate-500">Requests Received</p>
-            <i data-lucide="droplet" class="text-blue-600"></i>
-          </div>
-          <h2 id="totalRequests" class="text-3xl font-extrabold mt-4">0</h2>
-          <p class="text-xs text-slate-400 mt-1">Total requests</p>
-        </div>
-
-        <div class="bg-white p-5 rounded-2xl border border-slate-200">
-          <div class="flex justify-between">
-            <p class="text-sm text-slate-500">Lives Helped</p>
-            <i data-lucide="users" class="text-green-600"></i>
-          </div>
-          <h2 id="livesHelped" class="text-3xl font-extrabold mt-4">0</h2>
-          <p class="text-xs text-slate-400 mt-1">People supported</p>
-        </div>
-
-        <div class="bg-white p-5 rounded-2xl border border-slate-200">
-          <div class="flex justify-between">
-            <p class="text-sm text-slate-500">Availability</p>
-            <i data-lucide="shield-check" class="text-purple-600"></i>
-          </div>
-          <h2 id="statusCard" class="text-xl font-bold mt-4 text-slate-500">Not set</h2>
-          <p class="text-xs text-slate-400 mt-1">Your current status</p>
-        </div>
-
-      </section>
-
-      <!-- AVAILABILITY -->
-      <section class="bg-white border border-slate-200 rounded-2xl p-5 md:p-6 mb-8">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <h3 class="font-bold text-lg">Donation Availability</h3>
-            <p class="text-sm text-slate-500 mt-1">
-              Availability cannot be updated because the current profile API does not expose this setting.
-            </p>
+            <p class="text-xs text-slate-400">Donor Portal</p>
+            <h2 class="font-bold text-lg">Dashboard</h2>
           </div>
-
-          <label class="flex items-center gap-3 cursor-pointer">
-            <span id="availabilityLabel" class="text-sm font-semibold">Not set</span>
-            <input id="availabilityToggle" type="checkbox" disabled
-              class="w-5 h-5 accent-rose-600">
-          </label>
-        </div>
-      </section>
-
-      <!-- REQUESTS -->
-      <section id="requests" class="section bg-white border border-slate-200 rounded-2xl p-5 md:p-6 mb-8">
-        <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 mb-5">
-          <div>
-            <h3 class="font-bold text-lg">Recent Blood Requests</h3>
-            <p class="text-sm text-slate-500 mt-1">Manage requests from people in need.</p>
-          </div>
-          <span id="requestCountLabel" class="text-sm text-slate-500">0 requests</span>
         </div>
 
-        <div class="overflow-x-auto">
-          <table class="w-full min-w-[650px] text-sm text-left">
-            <thead class="text-slate-400 border-b">
-              <tr>
-                <th class="py-3">Requester</th>
-                <th>Blood Group</th>
-                <th>Location</th>
-                <th>Urgency</th>
-                <th>Status</th>
-                <th>Action</th>
-              </tr>
-            </thead>
-            <tbody id="requestList">
-              <tr>
-                <td colspan="6" class="py-8 text-center text-slate-400">
-                  No blood requests available.
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
+        <div class="flex items-center gap-4">
+          <button id="notificationsButton" type="button" aria-label="Go to notifications"
+            class="relative p-2 rounded-xl hover:bg-slate-100">
+            <i data-lucide="bell"></i>
+            <span id="notificationBadge"
+              class="absolute -top-1 -right-1 hidden min-w-5 h-5 px-1 rounded-full bg-rose-600 text-white text-xs font-bold items-center justify-center">
+            </span>
+          </button>
 
-      <!-- MESSENGER -->
-      <section id="messenger" class="section bg-white border border-slate-200 rounded-2xl mb-8 overflow-hidden">
-        <div class="flex flex-col gap-2 border-b border-slate-100 p-5 md:flex-row md:items-center md:justify-between md:p-6">
-          <div>
-            <h3 class="font-bold text-lg">Messenger</h3>
-            <p class="text-sm text-slate-500 mt-1">Try donor messaging. Sample messages stay in this browser session.</p>
-          </div>
-          <p id="messengerStatus" class="text-xs text-slate-500" role="status" aria-live="polite">Connecting to messenger…</p>
-        </div>
-        <div class="messenger-layout">
-          <aside class="border-b border-slate-100 p-4 md:border-b-0 md:border-r" aria-label="Conversations">
-            <div class="mb-3 flex items-center justify-between gap-2">
-              <h4 class="text-sm font-bold text-slate-800">Conversations</h4>
-              <div class="flex items-center gap-2">
-                <button id="deleteAllConversationsButton" type="button" class="rounded-lg px-2 py-2 text-xs font-semibold text-slate-500 hover:bg-rose-50 hover:text-rose-700" aria-label="Delete all demo conversations" title="Delete all demo conversations">Delete all</button>
-                <button id="newConversationButton" type="button" class="inline-flex items-center gap-1 rounded-lg bg-rose-600 px-3 py-2 text-xs font-bold text-white hover:bg-rose-700">
-                  <i data-lucide="plus" class="h-4 w-4"></i> New message
-                </button>
-              </div>
+          <div class="flex items-center gap-2">
+            <div
+              class="donor-avatar w-10 h-10 bg-rose-100 rounded-full overflow-hidden flex items-center justify-center text-rose-700 font-bold">
+              <span id="headerInitial">D</span><img id="headerPhoto" alt="Donor profile photo" hidden>
             </div>
-            <form id="newConversationForm" class="mb-3 hidden rounded-xl border border-slate-200 bg-slate-50 p-3">
-              <label for="recipientEmail" class="text-xs font-semibold text-slate-700">Donor email</label>
-              <input id="recipientEmail" name="participantEmail" type="email" autocomplete="email" required placeholder="donor@example.com"
-                class="mt-2 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-rose-400">
-              <p id="newConversationFeedback" class="mt-2 text-xs text-slate-500" aria-live="polite"></p>
-              <div class="mt-3 flex justify-end gap-2">
-                <button id="cancelNewConversation" type="button" class="rounded-lg px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-200">Cancel</button>
-                <button id="startConversation" type="submit" class="rounded-lg bg-rose-600 px-3 py-2 text-xs font-bold text-white hover:bg-rose-700">Open chat</button>
-              </div>
-            </form>
-            <label for="conversationSearch" class="sr-only">Search conversations</label>
-            <input id="conversationSearch" type="search" placeholder="Search conversations"
-              class="mb-3 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-rose-400">
-            <div class="mb-3 flex gap-2" role="group" aria-label="Filter conversations">
-              <button type="button" data-conversation-filter="all" aria-pressed="true" class="rounded-lg bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-700">All</button>
-              <button type="button" data-conversation-filter="unread" aria-pressed="false" class="rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-500 hover:bg-slate-100">Unread</button>
-            </div>
-            <div id="conversationList" class="conversation-list space-y-1" aria-live="polite">
-              <p class="rounded-xl bg-slate-50 p-4 text-xs leading-5 text-slate-500">Your conversations will appear here when the messenger service is connected.</p>
-            </div>
-          </aside>
-          <div id="chatPanel" class="flex min-h-[440px] min-w-0 flex-col">
-            <div id="chatEmpty" class="flex flex-1 flex-col items-center justify-center p-8 text-center">
-              <div class="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-50 text-rose-600"><i data-lucide="message-circle" class="h-6 w-6"></i></div>
-              <h4 class="font-bold text-slate-800">Your donor conversations</h4>
-              <p class="mt-2 max-w-sm text-sm leading-6 text-slate-500">Choose a conversation or start a new one to message another donor.</p>
-            </div>
-            <div id="activeConversation" class="hidden min-h-0 flex-1 flex-col">
-              <header class="flex items-center gap-3 border-b border-slate-100 px-4 py-3 md:px-5">
-                <button id="backToConversations" type="button" class="mobile-chat-back hidden rounded-lg p-2 text-slate-500 hover:bg-slate-100" aria-label="Back to conversations"><i data-lucide="arrow-left"></i></button>
-                <div id="chatAvatar" class="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-rose-100 font-bold text-rose-700">D</div>
-                <div class="min-w-0">
-                  <h4 id="chatParticipantName" class="truncate text-sm font-bold text-slate-900">Donor</h4>
-                  <p id="chatParticipantMeta" class="text-xs text-slate-500">Donor</p>
-                </div>
-                <button id="clearConversationButton" type="button" class="ml-auto rounded-lg p-2 text-slate-400 hover:bg-rose-50 hover:text-rose-700" aria-label="Clear demo conversation" title="Clear demo conversation"><i data-lucide="trash-2"></i></button>
-              </header>
-              <div id="chatMessages" class="chat-messages" role="log" aria-label="Messages" aria-live="polite" aria-relevant="additions text"></div>
-              <p id="chatFeedback" class="px-4 pt-2 text-xs text-slate-500" role="status" aria-live="polite"></p>
-              <form id="chatForm" class="flex items-end gap-2 border-t border-slate-100 p-3 md:p-4">
-                <label for="chatMessageInput" class="sr-only">Write a message</label>
-                <textarea id="chatMessageInput" name="text" rows="1" maxlength="2000" required placeholder="Write a message…"
-                  class="max-h-32 min-h-11 flex-1 resize-y rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-rose-400"></textarea>
-                <button id="sendMessageButton" type="submit" class="inline-flex h-11 shrink-0 items-center gap-2 rounded-xl bg-rose-600 px-4 text-sm font-bold text-white hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-50">
-                  <i data-lucide="send" class="h-4 w-4"></i><span>Send</span>
-                </button>
-              </form>
+            <div class="hidden sm:block">
+              <p id="headerName" class="text-sm font-bold">Donor Name</p>
+              <p class="text-xs text-slate-400">Blood Donor</p>
             </div>
           </div>
         </div>
-      </section>
+      </header>
 
-      <!-- PROFILE EDIT -->
-      <section id="profile" class="section bg-white border border-slate-200 rounded-2xl p-5 md:p-6 mb-8">
-        <div class="mb-6">
-          <h3 class="font-bold text-lg">Personal Information</h3>
-          <p class="text-sm text-slate-500 mt-1">View and update your donor information.</p>
-        </div>
+      <div class="p-5 md:p-8 max-w-7xl mx-auto">
 
-        <form id="profileForm" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <!-- WELCOME -->
+        <section id="overview" class="section mb-8">
+          <p class="text-sm font-semibold text-rose-700">Your donor workspace</p>
+          <h1 class="text-2xl md:text-3xl font-extrabold mt-1">
+            Hello, <span id="welcomeName">Donor</span>!
+          </h1>
+          <p class="text-slate-500 text-sm mt-2">
+            Here is your donation activity and account overview.
+          </p>
+        </section>
 
-          <div class="md:col-span-2 flex flex-col sm:flex-row sm:items-center gap-4 rounded-2xl bg-slate-50 p-4 md:p-5">
-            <div class="donor-avatar w-20 h-20 shrink-0 rounded-2xl overflow-hidden bg-rose-100 flex items-center justify-center text-rose-700 text-2xl font-bold">
-              <span id="profileInitial">D</span><img id="profilePhotoPreview" alt="Preview of your donor profile photo" hidden>
+        <!-- PROFILE SUMMARY -->
+        <section class="bg-white border border-slate-200 rounded-2xl p-5 md:p-6 mb-7">
+          <div class="flex flex-col sm:flex-row sm:items-center gap-5">
+
+            <div
+              class="donor-avatar w-16 h-16 bg-rose-100 rounded-2xl overflow-hidden flex items-center justify-center text-rose-700 text-2xl font-bold">
+              <i id="summaryPhotoFallback" data-lucide="user-round" class="w-8 h-8 text-rose-600"></i><img
+                id="summaryPhoto" alt="Donor profile photo" hidden>
             </div>
-            <div class="min-w-0 flex-1">
-              <label for="profilePhotoInput" class="text-sm font-bold text-slate-800">Profile photo</label>
-              <p class="mt-1 text-xs leading-5 text-slate-500">Choose a clear photo. JPG, PNG, or WebP, up to 5 MB. Your photo is saved to your account.</p>
-              <input id="profilePhotoInput" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="photoMessage"
-                class="mt-3 block w-full max-w-md text-sm text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-rose-100 file:px-4 file:py-2 file:font-semibold file:text-rose-700 hover:file:bg-rose-200">
-              <p id="photoMessage" class="mt-2 text-xs text-slate-500" aria-live="polite">No photo selected.</p>
+
+            <div class="flex-1">
+              <h3 id="summaryName" class="font-bold text-lg">Donor Name</h3>
+              <p id="summaryEmail" class="text-sm text-slate-500">donor@example.com</p>
+              <p id="summaryLocation" class="mt-1 text-sm text-slate-500">Location not set</p>
+              <span class="inline-flex mt-2 px-3 py-1 rounded-full bg-green-50 text-green-700 text-xs font-semibold">
+                Donor Account
+              </span>
             </div>
-            <button id="removePhotoButton" type="button" hidden class="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-100">Remove photo</button>
-          </div>
 
-          <div>
-            <label for="nameInput" class="text-sm font-semibold">Full Name</label>
-            <input id="nameInput" required type="text" minlength="2" maxlength="100" autocomplete="name"
-              class="w-full mt-2 p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-rose-200 outline-none">
-          </div>
+            <div class="bg-rose-50 rounded-xl p-4 text-center min-w-24">
+              <p class="text-xs text-slate-500">Blood Group</p>
+              <h2 id="summaryBlood" class="text-3xl font-extrabold text-rose-600">O+</h2>
+            </div>
 
-          <div>
-            <label for="emailInput" class="text-sm font-semibold">Email Address</label>
-            <input id="emailInput" required type="email"
-              class="w-full mt-2 p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-rose-200 outline-none">
-          </div>
-
-          <div>
-            <label for="phoneInput" class="text-sm font-semibold">Phone Number</label>
-            <input id="phoneInput" type="tel"
-              class="w-full mt-2 p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-rose-200 outline-none">
-          </div>
-
-          <div>
-            <label for="bloodInput" class="text-sm font-semibold">Blood Group</label>
-            <select id="bloodInput" required
-              class="w-full mt-2 p-3 border border-slate-200 rounded-xl bg-white outline-none">
-              <option value="">Select blood group</option>
-              <option>A+</option><option>A-</option>
-              <option>B+</option><option>B-</option>
-              <option>AB+</option><option>AB-</option>
-              <option>O+</option><option>O-</option>
-            </select>
-          </div>
-
-          <div>
-            <label for="provinceInput" class="text-sm font-semibold">Province / City</label>
-            <select id="provinceInput" required
-              class="w-full mt-2 p-3 border border-slate-200 rounded-xl bg-white focus:ring-2 focus:ring-rose-200 outline-none">
-              <option value="">Choose a province or city</option>
-            </select>
-          </div>
-
-          <div>
-            <label for="districtInput" class="text-sm font-semibold">District / Khan</label>
-            <select id="districtInput" required disabled
-              class="w-full mt-2 p-3 border border-slate-200 rounded-xl bg-white disabled:bg-slate-100 disabled:text-slate-400 focus:ring-2 focus:ring-rose-200 outline-none">
-              <option value="">Choose a province first</option>
-            </select>
-          </div>
-
-          <div class="md:col-span-2">
-            <label for="addressInput" class="text-sm font-semibold">Street address or neighborhood <span class="font-normal text-slate-400">(optional)</span></label>
-            <input id="addressInput" type="text"
-              autocomplete="street-address" maxlength="180" placeholder="Street, village, or neighborhood"
-              class="w-full mt-2 p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-rose-200 outline-none">
-          </div>
-
-          <div class="md:col-span-2">
-            <button type="submit"
-              class="bg-rose-600 hover:bg-rose-700 text-white px-6 py-3 rounded-xl font-semibold">
-              Save Changes
+            <button id="editProfileButton" type="button"
+              class="border border-slate-200 px-4 py-2.5 rounded-xl text-sm font-semibold hover:bg-slate-50">
+              Edit Profile
             </button>
-            <p id="profileMessage" class="text-sm mt-3" aria-live="polite">Loading donor profile…</p>
           </div>
-        </form>
-      </section>
+        </section>
 
-      <!-- HISTORY -->
-      <section id="history" class="section bg-white border border-slate-200 rounded-2xl p-5 md:p-6 mb-8">
-        <h3 class="font-bold text-lg">Donation History</h3>
-        <p class="text-sm text-slate-500 mt-1 mb-5">Your previous donation activities.</p>
+        <!-- STATISTICS -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 mb-8">
 
-        <div class="overflow-x-auto">
-          <table class="w-full min-w-[500px] text-sm text-left">
-            <thead class="text-slate-400 border-b">
-              <tr>
-                <th class="py-3">Date</th>
-                <th>Hospital</th>
-                <th>Blood Group</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-            <tbody id="historyList">
-              <tr>
-                <td colspan="4" class="py-8 text-center text-slate-400">
-                  No donation history yet.
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
+          <div class="bg-white p-5 rounded-2xl border border-slate-200">
+            <div class="flex justify-between">
+              <p class="text-sm text-slate-500">Total Donations</p>
+              <i data-lucide="heart" class="text-rose-600"></i>
+            </div>
+            <h2 id="totalDonations" class="text-3xl font-extrabold mt-4">0</h2>
+            <p class="text-xs text-slate-400 mt-1">Completed donations</p>
+          </div>
 
-      <!-- NOTIFICATIONS -->
-      <section id="notifications" class="section bg-white border border-slate-200 rounded-2xl p-5 md:p-6 mb-8">
-        <h3 class="font-bold text-lg mb-5">Notifications</h3>
-        <div id="notificationList" class="space-y-3">
-          <p class="text-sm text-slate-400">No notifications available.</p>
-        </div>
-      </section>
+          <div class="bg-white p-5 rounded-2xl border border-slate-200">
+            <div class="flex justify-between">
+              <p class="text-sm text-slate-500">Requests Received</p>
+              <i data-lucide="droplet" class="text-blue-600"></i>
+            </div>
+            <h2 id="totalRequests" class="text-3xl font-extrabold mt-4">0</h2>
+            <p class="text-xs text-slate-400 mt-1">Total requests</p>
+          </div>
 
-      <!-- SETTINGS -->
-      <section id="settings" class="section bg-white border border-slate-200 rounded-2xl p-5 md:p-6">
-        <h3 class="font-bold text-lg">Account Settings</h3>
-        <p class="text-sm text-slate-500 mt-1 mb-5">Manage your account preferences.</p>
-        <button id="settingsLogout"
-          class="border border-rose-200 text-rose-600 px-5 py-3 rounded-xl text-sm font-semibold hover:bg-rose-50">
-          Logout from Account
-        </button>
-      </section>
+          <div class="bg-white p-5 rounded-2xl border border-slate-200">
+            <div class="flex justify-between">
+              <p class="text-sm text-slate-500">Lives Helped</p>
+              <i data-lucide="users" class="text-green-600"></i>
+            </div>
+            <h2 id="livesHelped" class="text-3xl font-extrabold mt-4">0</h2>
+            <p class="text-xs text-slate-400 mt-1">People supported</p>
+          </div>
 
-      <footer class="text-center text-xs text-slate-400 py-8">
-        © 2026 BLOODLINK. Every drop brings hope.
-      </footer>
+          <div class="bg-white p-5 rounded-2xl border border-slate-200">
+            <div class="flex justify-between">
+              <p class="text-sm text-slate-500">Availability</p>
+              <i data-lucide="shield-check" class="text-purple-600"></i>
+            </div>
+            <h2 id="statusCard" class="text-xl font-bold mt-4 text-green-600">Available</h2>
+            <p class="text-xs text-slate-400 mt-1">Your current status</p>
+          </div>
 
-    </div>
-  </main>
-</div>
+        </section>
 
-<script type="module" src="../assets/js/cambodia-districts.js"></script>
-<script type="module" src="../assets/js/config.js?v=20261226-2"></script>
-<script type="module" src="../assets/js/chat-demo-data.js?v=20261226-2"></script>
-<script type="module" src="../assets/js/chat-api.js?v=20261226-2"></script>
-<script type="module" src="../assets/js/doner.js?v=20261231-1"></script>
+        <!-- AVAILABILITY -->
+        <section class="bg-white border border-slate-200 rounded-2xl p-5 md:p-6 mb-8">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+              <h3 class="font-bold text-lg">Donation Availability</h3>
+              <p class="text-sm text-slate-500 mt-1">
+                Control whether you are available to receive donation requests.
+              </p>
+            </div>
+
+            <label class="flex items-center gap-3 cursor-pointer">
+              <span id="availabilityLabel" class="text-sm font-semibold">Available</span>
+              <input id="availabilityToggle" type="checkbox" checked class="w-5 h-5 accent-rose-600">
+            </label>
+          </div>
+        </section>
+
+        <!-- REQUESTS -->
+        <section id="requests" class="section bg-white border border-slate-200 rounded-2xl p-5 md:p-6 mb-8">
+          <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 mb-5">
+            <div>
+              <h3 class="font-bold text-lg">Recent Blood Requests</h3>
+              <p class="text-sm text-slate-500 mt-1">Manage requests from people in need.</p>
+            </div>
+            <span id="requestCountLabel" class="text-sm text-slate-500">0 requests</span>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full min-w-[650px] text-sm text-left">
+              <thead class="text-slate-400 border-b">
+                <tr>
+                  <th class="py-3">Requester</th>
+                  <th>Blood Group</th>
+                  <th>Location</th>
+                  <th>Urgency</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="requestList">
+                <tr>
+                  <td colspan="6" class="py-8 text-center text-slate-400">
+                    No blood requests available.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- MESSENGER -->
+        <section id="messenger" class="section bg-white border border-slate-200 rounded-2xl mb-8 overflow-hidden">
+          <div
+            class="flex flex-col gap-2 border-b border-slate-100 p-5 md:flex-row md:items-center md:justify-between md:p-6">
+            <div>
+              <h3 class="font-bold text-lg">Messenger</h3>
+              <p class="text-sm text-slate-500 mt-1">Try donor messaging. Sample messages stay in this browser session.
+              </p>
+            </div>
+            <p id="messengerStatus" class="text-xs text-slate-500" role="status" aria-live="polite">Connecting to
+              messenger…</p>
+          </div>
+          <div class="messenger-layout">
+            <aside class="border-b border-slate-100 p-4 md:border-b-0 md:border-r" aria-label="Conversations">
+              <div class="mb-3 flex items-center justify-between gap-2">
+                <h4 class="text-sm font-bold text-slate-800">Conversations</h4>
+                <div class="flex items-center gap-2">
+                  <button id="deleteAllConversationsButton" type="button"
+                    class="rounded-lg px-2 py-2 text-xs font-semibold text-slate-500 hover:bg-rose-50 hover:text-rose-700"
+                    aria-label="Delete all demo conversations" title="Delete all demo conversations">Delete all</button>
+                  <button id="newConversationButton" type="button"
+                    class="inline-flex items-center gap-1 rounded-lg bg-rose-600 px-3 py-2 text-xs font-bold text-white hover:bg-rose-700">
+                    <i data-lucide="plus" class="h-4 w-4"></i> New message
+                  </button>
+                </div>
+              </div>
+              <form id="newConversationForm" class="mb-3 hidden rounded-xl border border-slate-200 bg-slate-50 p-3">
+                <label for="recipientEmail" class="text-xs font-semibold text-slate-700">Donor email</label>
+                <input id="recipientEmail" name="participantEmail" type="email" autocomplete="email" required
+                  placeholder="donor@example.com"
+                  class="mt-2 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-rose-400">
+                <p id="newConversationFeedback" class="mt-2 text-xs text-slate-500" aria-live="polite"></p>
+                <div class="mt-3 flex justify-end gap-2">
+                  <button id="cancelNewConversation" type="button"
+                    class="rounded-lg px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-200">Cancel</button>
+                  <button id="startConversation" type="submit"
+                    class="rounded-lg bg-rose-600 px-3 py-2 text-xs font-bold text-white hover:bg-rose-700">Open
+                    chat</button>
+                </div>
+              </form>
+              <label for="conversationSearch" class="sr-only">Search conversations</label>
+              <input id="conversationSearch" type="search" placeholder="Search conversations"
+                class="mb-3 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-rose-400">
+              <div class="mb-3 flex gap-2" role="group" aria-label="Filter conversations">
+                <button type="button" data-conversation-filter="all" aria-pressed="true"
+                  class="rounded-lg bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-700">All</button>
+                <button type="button" data-conversation-filter="unread" aria-pressed="false"
+                  class="rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-500 hover:bg-slate-100">Unread</button>
+              </div>
+              <div id="conversationList" class="conversation-list space-y-1" aria-live="polite">
+                <p class="rounded-xl bg-slate-50 p-4 text-xs leading-5 text-slate-500">Your conversations will appear
+                  here when the messenger service is connected.</p>
+              </div>
+            </aside>
+            <div id="chatPanel" class="flex min-h-[440px] min-w-0 flex-col">
+              <div id="chatEmpty" class="flex flex-1 flex-col items-center justify-center p-8 text-center">
+                <div class="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-50 text-rose-600"><i
+                    data-lucide="message-circle" class="h-6 w-6"></i></div>
+                <h4 class="font-bold text-slate-800">Your donor conversations</h4>
+                <p class="mt-2 max-w-sm text-sm leading-6 text-slate-500">Choose a conversation or start a new one to
+                  message another donor.</p>
+              </div>
+              <div id="activeConversation" class="hidden min-h-0 flex-1 flex-col">
+                <header class="flex items-center gap-3 border-b border-slate-100 px-4 py-3 md:px-5">
+                  <button id="backToConversations" type="button"
+                    class="mobile-chat-back hidden rounded-lg p-2 text-slate-500 hover:bg-slate-100"
+                    aria-label="Back to conversations"><i data-lucide="arrow-left"></i></button>
+                  <div id="chatAvatar"
+                    class="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-rose-100 font-bold text-rose-700">
+                    D</div>
+                  <div class="min-w-0">
+                    <h4 id="chatParticipantName" class="truncate text-sm font-bold text-slate-900">Donor</h4>
+                    <p id="chatParticipantMeta" class="text-xs text-slate-500">Donor</p>
+                  </div>
+                  <button id="clearConversationButton" type="button"
+                    class="ml-auto rounded-lg p-2 text-slate-400 hover:bg-rose-50 hover:text-rose-700"
+                    aria-label="Clear demo conversation" title="Clear demo conversation"><i
+                      data-lucide="trash-2"></i></button>
+                </header>
+                <div id="chatMessages" class="chat-messages" role="log" aria-label="Messages" aria-live="polite"
+                  aria-relevant="additions text"></div>
+                <p id="chatFeedback" class="px-4 pt-2 text-xs text-slate-500" role="status" aria-live="polite"></p>
+                <form id="chatForm" class="flex items-end gap-2 border-t border-slate-100 p-3 md:p-4">
+                  <label for="chatMessageInput" class="sr-only">Write a message</label>
+                  <textarea id="chatMessageInput" name="text" rows="1" maxlength="2000" required
+                    placeholder="Write a message…"
+                    class="max-h-32 min-h-11 flex-1 resize-y rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-rose-400"></textarea>
+                  <button id="sendMessageButton" type="submit"
+                    class="inline-flex h-11 shrink-0 items-center gap-2 rounded-xl bg-rose-600 px-4 text-sm font-bold text-white hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-50">
+                    <i data-lucide="send" class="h-4 w-4"></i><span>Send</span>
+                  </button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- PROFILE EDIT -->
+        <section id="profile" class="section bg-white border border-slate-200 rounded-2xl p-5 md:p-6 mb-8">
+          <div class="mb-6">
+            <h3 class="font-bold text-lg">Personal Information</h3>
+            <p class="text-sm text-slate-500 mt-1">View and update your donor information.</p>
+          </div>
+
+          <form id="profileForm" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+
+            <div
+              class="md:col-span-2 flex flex-col sm:flex-row sm:items-center gap-4 rounded-2xl bg-slate-50 p-4 md:p-5">
+              <div
+                class="donor-avatar w-20 h-20 shrink-0 rounded-2xl overflow-hidden bg-rose-100 flex items-center justify-center text-rose-700 text-2xl font-bold">
+                <span id="profileInitial">D</span><img id="profilePhotoPreview"
+                  alt="Preview of your donor profile photo" hidden>
+              </div>
+              <div class="min-w-0 flex-1">
+                <label for="profilePhotoInput" class="text-sm font-bold text-slate-800">Profile photo</label>
+                <p class="mt-1 text-xs leading-5 text-slate-500">Choose a clear photo. JPG, PNG, or WebP, up to 5 MB.
+                  Your photo is saved in this browser.</p>
+                <input id="profilePhotoInput" type="file" accept="image/jpeg,image/png,image/webp"
+                  aria-describedby="photoMessage"
+                  class="mt-3 block w-full max-w-md text-sm text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-rose-100 file:px-4 file:py-2 file:font-semibold file:text-rose-700 hover:file:bg-rose-200">
+                <p id="photoMessage" class="mt-2 text-xs text-slate-500" aria-live="polite">No photo selected.</p>
+              </div>
+              <button id="removePhotoButton" type="button" hidden
+                class="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-100">Remove
+                photo</button>
+            </div>
+
+            <div>
+              <label for="nameInput" class="text-sm font-semibold">Full Name</label>
+              <input id="nameInput" required type="text" minlength="2" maxlength="100" autocomplete="name"
+                class="w-full mt-2 p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-rose-200 outline-none">
+            </div>
+
+            <div>
+              <label for="emailInput" class="text-sm font-semibold">Email Address</label>
+              <input id="emailInput" required type="email"
+                class="w-full mt-2 p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-rose-200 outline-none">
+            </div>
+
+            <div>
+              <label for="phoneInput" class="text-sm font-semibold">Phone Number</label>
+              <input id="phoneInput" type="tel"
+                class="w-full mt-2 p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-rose-200 outline-none">
+            </div>
+
+            <div>
+              <label for="bloodInput" class="text-sm font-semibold">Blood Group</label>
+              <select id="bloodInput" required
+                class="w-full mt-2 p-3 border border-slate-200 rounded-xl bg-white outline-none">
+                <option value="">Select blood group</option>
+                <option>A+</option>
+                <option>A-</option>
+                <option>B+</option>
+                <option>B-</option>
+                <option>AB+</option>
+                <option>AB-</option>
+                <option>O+</option>
+                <option>O-</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="provinceInput" class="text-sm font-semibold">Province / City</label>
+              <select id="provinceInput" required
+                class="w-full mt-2 p-3 border border-slate-200 rounded-xl bg-white focus:ring-2 focus:ring-rose-200 outline-none">
+                <option value="">Choose a province or city</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="districtInput" class="text-sm font-semibold">District / Khan</label>
+              <select id="districtInput" required disabled
+                class="w-full mt-2 p-3 border border-slate-200 rounded-xl bg-white disabled:bg-slate-100 disabled:text-slate-400 focus:ring-2 focus:ring-rose-200 outline-none">
+                <option value="">Choose a province first</option>
+              </select>
+            </div>
+
+            <div class="md:col-span-2">
+              <label for="addressInput" class="text-sm font-semibold">Street address or neighborhood <span
+                  class="font-normal text-slate-400">(optional)</span></label>
+              <input id="addressInput" type="text" autocomplete="street-address" maxlength="180"
+                placeholder="Street, village, or neighborhood"
+                class="w-full mt-2 p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-rose-200 outline-none">
+            </div>
+
+            <div class="md:col-span-2">
+              <button type="submit" class="bg-rose-600 hover:bg-rose-700 text-white px-6 py-3 rounded-xl font-semibold">
+                Save Changes
+              </button>
+              <p id="profileMessage" class="text-sm mt-3" aria-live="polite"></p>
+            </div>
+          </form>
+        </section>
+
+        <!-- HISTORY -->
+        <section id="history" class="section bg-white border border-slate-200 rounded-2xl p-5 md:p-6 mb-8">
+          <h3 class="font-bold text-lg">Donation History</h3>
+          <p class="text-sm text-slate-500 mt-1 mb-5">Your previous donation activities.</p>
+
+          <div class="overflow-x-auto">
+            <table class="w-full min-w-[500px] text-sm text-left">
+              <thead class="text-slate-400 border-b">
+                <tr>
+                  <th class="py-3">Date</th>
+                  <th>Hospital</th>
+                  <th>Blood Group</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="historyList">
+                <tr>
+                  <td colspan="4" class="py-8 text-center text-slate-400">
+                    No donation history yet.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- NOTIFICATIONS -->
+        <!-- NOTIFICATIONS -->
+        <section id="notifications" class="section bg-white border border-slate-200 rounded-2xl p-5 md:p-6 mb-8">
+          <div class="flex items-center justify-between gap-3 mb-5">
+            <h3 class="font-bold text-lg">Notifications</h3>
+
+            <button id="markAllNotificationsRead" type="button"
+              class="text-sm font-semibold text-rose-600 hover:text-rose-800">
+              Mark all as read
+            </button>
+          </div>
+
+          <div id="notificationList" class="space-y-3" aria-live="polite">
+            <p class="text-sm text-slate-400">Loading notifications...</p>
+          </div>
+        </section>
+        <!-- SETTINGS -->
+        <section id="settings" class="section bg-white border border-slate-200 rounded-2xl p-5 md:p-6">
+          <h3 class="font-bold text-lg">Account Settings</h3>
+          <p class="text-sm text-slate-500 mt-1 mb-5">Manage your account preferences.</p>
+          <button id="settingsLogout"
+            class="border border-rose-200 text-rose-600 px-5 py-3 rounded-xl text-sm font-semibold hover:bg-rose-50">
+            Logout from Account
+          </button>
+        </section>
+
+        <footer class="text-center text-xs text-slate-400 py-8">
+          © 2026 BLOODLINK. Every drop brings hope.
+        </footer>
+
+      </div>
+    </main>
+  </div>
+
+  <script src="../assets/js/cambodia-districts.js"></script>
+  <script src="../assets/js/config.js?v=20261226-2"></script>
+  <script src="../assets/js/chat-demo-data.js?v=20261226-2"></script>
+  <script src="../assets/js/chat-api.js?v=20261226-2"></script>
+  <script src="../assets/js/doner.js?v=20261226-2"></script>
 
 </body>
+
 </html>
