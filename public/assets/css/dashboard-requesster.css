@@ -826,3 +826,7 @@ td small { margin-top: 5px; color: #94a3b8; font-size: 9.5px; }
   .settings-toast { right: 12px; bottom: 12px; left: 12px; justify-content: center; }
 }
 
+
+/* Notification rows have two columns: text and time */
+.notification-row { grid-template-columns: minmax(0,1fr) auto; }
+.notification-row-actions { grid-column: auto; }

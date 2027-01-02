@@ -126,7 +126,7 @@ async function loadNotifications() {
 }
 
 async function markOneRead(id) {
-  const notification = notifications.find((item) => item.id === id);
+  const notification = notifications.find((item) => String(item.id) === String(id));
   if (!notification || notification.read) return;
   try {
     await apiRequest(`/api/notifications/${encodeURIComponent(id)}/read`, { method: "PATCH" });
@@ -134,6 +134,17 @@ async function markOneRead(id) {
     renderNotifications();
   } catch (error) {
     document.querySelector("#notification-toast").textContent = error.message || "Could not mark notification as read.";
+  }
+}
+
+async function openNotification(id) {
+  const notification = notifications.find((item) => String(item.id) === String(id));
+  if (!notification) return;
+  await markOneRead(id);
+  if (notification.type.includes("message") || notification.type.includes("contact")) {
+    window.location.assign("messages.html");
+  } else if (notification.type.includes("request")) {
+    window.location.assign("blood-requests.html");
   }
 }
 
@@ -150,7 +161,7 @@ document.querySelectorAll("[data-filter]").forEach((button) => {
 
 document.querySelector("#notification-list").addEventListener("click", (event) => {
   const row = event.target.closest("[data-notification-id]");
-  if (row) markOneRead(row.dataset.notificationId);
+  if (row) openNotification(row.dataset.notificationId);
 });
 
 document.querySelector("#mark-all-read").addEventListener("click", async () => {
