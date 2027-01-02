@@ -46,7 +46,6 @@
 
   let donor = { ...defaults };
   const requests = [];
-
   async function apiRequest(url, options = {}) {
     const headers = new Headers(options.headers || {});
 
@@ -78,6 +77,115 @@
 
     return result;
   }
+
+  // REAL BACKEND ADAPTER FOR DONOR MESSENGER
+  window.BLOODLINK_CHAT_BACKEND = {
+    async loadCurrentUser() {
+      const user = session.user;
+
+      return {
+        id: user.id,
+        name: user.full_name || user.name || 'Donor',
+        email: user.email || '',
+        role: 'Donor'
+      };
+    },
+
+    async loadConversations() {
+      const result = await apiRequest('/api/contact-requests/received');
+
+      const accepted = (result.contact_requests || [])
+        .filter((item) => item.status === 'accepted');
+
+      return Promise.all(accepted.map(async (item) => {
+        const messagesResult = await apiRequest(
+          `/api/contact-requests/${item.contact_request_id}/messages`
+        );
+
+        const messages = (messagesResult.messages || []).map((message) => ({
+          id: message.id,
+          senderId: message.sender_id,
+          body: message.message_text,
+          createdAt: message.created_at,
+          receiverId: message.receiver_id,
+          isRead: message.is_read
+        }));
+
+        const name = item.requester_name || 'Requester';
+
+        return {
+          id: item.contact_request_id,
+          participant: {
+            id: item.requester_user_id,
+            name,
+            email: item.requester_email || '',
+            role: 'Requester',
+            bloodGroup: item.requester_blood_group || '',
+            area: [item.requester_district, item.requester_province]
+              .filter(Boolean).join(', '),
+            initials: name.split(/\s+/)
+              .slice(0, 2)
+              .map((part) => part[0])
+              .join('')
+              .toUpperCase(),
+            color: 'blue',
+            online: false
+          },
+          lastMessage: messages.at(-1) || null,
+          unreadCount: messages.filter((message) =>
+            String(message.receiverId) === String(session.user.id) &&
+            !message.isRead
+          ).length
+        };
+      }));
+    },
+
+    async loadMessages(id) {
+      const result = await apiRequest(
+        `/api/contact-requests/${id}/messages`
+      );
+
+      await apiRequest(
+        `/api/contact-requests/${id}/messages/read`,
+        { method: 'PATCH' }
+      );
+
+      return (result.messages || []).map((message) => ({
+        id: message.id,
+        senderId: message.sender_id,
+        body: message.message_text,
+        createdAt: message.created_at
+      }));
+    },
+
+    async sendMessage(id, body) {
+      const result = await apiRequest(
+        `/api/contact-requests/${id}/messages`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            message_text: body
+          })
+        }
+      );
+
+      const message = result.sent_message;
+
+      return {
+        id: message.id,
+        senderId: message.sender_id,
+        body: message.message_text,
+        createdAt: message.created_at
+      };
+    },
+
+    subscribeToMessages() {
+      return () => { };
+    }
+  };
 
   function setMessage(message, error = false) {
     const node = $('profileMessage');
@@ -297,7 +405,9 @@
     if (!items.length) {
       const empty = document.createElement('p');
       empty.className = 'rounded-xl bg-slate-50 p-4 text-xs leading-5 text-slate-500';
-      empty.textContent = messenger.conversations.length ? 'No conversations match this search.' : 'No requests yet.';
+      empty.textContent = messenger.conversations.length
+        ? 'No conversations match this search.'
+        : 'No conversations yet. Accepted contact requests will appear here.';
       list.appendChild(empty);
       return;
     }
@@ -531,28 +641,34 @@
   $('backToConversations').addEventListener('click', () => {
     document.querySelector('.messenger-layout').classList.remove('mobile-chat-open');
   });
-
   async function initializeMessenger() {
     messengerStatus('Loading conversations…');
     $('conversationList').setAttribute('aria-busy', 'true');
+
     try {
       const [user, conversations] = await Promise.all([
         window.ChatApi.loadCurrentUser(),
         window.ChatApi.loadConversations()
       ]);
+
       messenger.user = user;
       messenger.conversations = conversations;
       $('messengerStatus').textContent = '';
+
       renderConversations();
-      if (conversations.length) await openConversation(conversations[0].id);
+
+      if (conversations.length) {
+        await openConversation(conversations[0].id);
+      }
     } catch (error) {
       messengerStatus(`Could not load conversations: ${error.message}`, true);
-      $('conversationList').textContent = 'The chat could not load. Refresh the page to try again.';
+      $('conversationList').textContent =
+        'The chat could not load. Refresh the page to try again.';
     } finally {
       $('conversationList').removeAttribute('aria-busy');
     }
   }
-  initializeMessenger();
+
 
   $('notificationsButton').addEventListener('click', () => scrollToSection('notifications'));
   function scrollToSection(id) {
