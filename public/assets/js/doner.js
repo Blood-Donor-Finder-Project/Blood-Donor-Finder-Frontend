@@ -297,7 +297,7 @@
     if (!items.length) {
       const empty = document.createElement('p');
       empty.className = 'rounded-xl bg-slate-50 p-4 text-xs leading-5 text-slate-500';
-      empty.textContent = messenger.conversations.length ? 'No conversations match this search.' : 'No conversations yet. Start a demo conversation by email.';
+      empty.textContent = messenger.conversations.length ? 'No conversations match this search.' : 'No requests yet.';
       list.appendChild(empty);
       return;
     }
@@ -393,7 +393,6 @@
       image.className = 'h-full w-full object-cover';
       avatar.appendChild(image);
     } else avatar.textContent = participant.initials || participantName(conversation).trim().charAt(0).toUpperCase();
-    $('chatParticipantMeta').textContent += participant.online ? ' · Online' : ' · Offline';
     $('chatFeedback').textContent = 'Loading messages…';
     $('chatMessages').setAttribute('aria-busy', 'true');
     $('chatMessages').replaceChildren();
@@ -405,6 +404,7 @@
       renderConversations();
       messenger.unsubscribe = window.ChatApi.subscribeToMessages(id, (message) => {
         if (byId(messenger.activeId) !== byId(id)) return;
+        if (messenger.messages.some((item) => byId(item.id) === byId(message.id))) return;
         if (message?.type === 'cleared') messenger.messages = [];
         else if (byId(message.senderId) !== byId(messenger.user?.id) && !messenger.messages.some((item) => byId(item.id) === byId(message.id))) messenger.messages.push(message);
         renderMessengerMessages();
@@ -468,7 +468,7 @@
       const saved = await window.ChatApi.sendMessage(messenger.activeId, body);
       messenger.messages = messenger.messages.map((message) => byId(message.id) === pendingId ? saved : message);
       await refreshConversations();
-      messengerStatus('Demo message sent in this browser session. No other account receives it.');
+      messengerStatus('Message sent.');
     } catch (error) {
       messenger.messages = messenger.messages.map((message) => byId(message.id) === pendingId ? { ...message, failed: true, pending: false } : message);
       messengerStatus(error.message, true);
@@ -533,7 +533,7 @@
   });
 
   async function initializeMessenger() {
-    messengerStatus('Loading demo conversations…');
+    messengerStatus('Loading conversations…');
     $('conversationList').setAttribute('aria-busy', 'true');
     try {
       const [user, conversations] = await Promise.all([
@@ -542,12 +542,12 @@
       ]);
       messenger.user = user;
       messenger.conversations = conversations;
-      $('messengerStatus').textContent = 'Frontend demo · Messages are not delivered to other accounts';
+      $('messengerStatus').textContent = '';
       renderConversations();
       if (conversations.length) await openConversation(conversations[0].id);
     } catch (error) {
-      messengerStatus(`Could not load demo conversations: ${error.message}`, true);
-      $('conversationList').textContent = 'The chat demo could not load. Refresh the page to try again.';
+      messengerStatus(`Could not load conversations: ${error.message}`, true);
+      $('conversationList').textContent = 'The chat could not load. Refresh the page to try again.';
     } finally {
       $('conversationList').removeAttribute('aria-busy');
     }
